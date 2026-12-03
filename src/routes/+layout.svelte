@@ -23,18 +23,13 @@
 		title:
 			data.urlData?.url?.website?.title ??
 			data.websitesData?.website?.title ??
-			($page.route.id === '/' ? 'Partners' : ''),
+			($page.route.id === '/audits' ? 'Partners' : ''),
 		homepage: data.urlData?.url?.url ?? '',
 		url: data.urlData?.url?.slug ?? ''
 	});
 
-	let showSubHeader = $derived(
-		!$page.url.pathname.startsWith('/info') &&
-			!$page.url.pathname.startsWith('/account') &&
-			!$page.url.pathname.startsWith('/login') &&
-			!$page.url.pathname.startsWith('/register') &&
-			!$page.url.pathname.startsWith('/logout')
-	);
+	// the subheader (heading, breadcrumbs, filters) only belongs to the audit pages
+	let showSubHeader = $derived($page.url.pathname.startsWith('/audits'));
 
 	//
 	onNavigate((navigation) => {

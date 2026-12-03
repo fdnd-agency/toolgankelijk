@@ -1,5 +1,5 @@
 /**
- * Builds the page path from the breadcrumb choices (partner, url, principle).
+ * Builds the page path under /audits from the breadcrumb choices (partner, url, principle).
  * An empty value means "overview" and stops the path at that level.
  * "level" is the choice that changed: deeper choices still belong to the old page, so the path stops there too.
  * Used by the /navigate route (without JavaScript) and the breadcrumbs (with JavaScript).
@@ -18,5 +18,5 @@ export function breadcrumbPath(values) {
 		if (key === level) break;
 	}
 
-	return '/' + segments.join('/');
+	return ['/audits', ...segments].join('/');
 }

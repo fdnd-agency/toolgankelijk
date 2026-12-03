@@ -17,11 +17,11 @@
 	} = $props();
 
 	// inside a partner you add a url, otherwise you add a partner
-	let addHref = $derived(params?.auditUID ? `/${params.auditUID}?add` : '/?add');
+	let addHref = $derived(params?.auditUID ? `/audits/${params.auditUID}?add` : '/audits?add');
 	let addLabel = $derived(params?.auditUID ? 'Url toevoegen' : 'Partner toevoegen');
 
 	// routes where the search bar and add partner button are shown
-	const topSubHeader = ['/', '/[auditUID]'];
+	const topSubHeader = ['/audits', '/audits/[auditUID]'];
 	let showTopSubHeader = $derived(topSubHeader.includes($page.route.id));
 </script>
 
