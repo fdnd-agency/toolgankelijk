@@ -3,6 +3,8 @@
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/components/templates/header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
+	import { Canvas } from '@threlte/core'
+  	import CursorEffect from '$lib/components/atoms/CursorEffect.svelte'
 
 	// give the variables to the pages
 	let { data, children } = $props();
@@ -67,3 +69,20 @@
 <main id="main">
 	{@render children?.()}
 </main>
+
+<div class="cursor-effect">
+	<Canvas>
+		<CursorEffect />
+	</Canvas>
+</div>
+
+<style>
+	.cursor-effect {
+    	position: fixed;
+    	inset: 0;
+    	width: 100vw;
+    	height: 100vh;
+    	z-index: 9999;
+    	pointer-events: none;
+  	}
+</style>
