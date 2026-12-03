@@ -3,6 +3,7 @@
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/components/templates/header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
+	import Cursor from '$lib/components/atoms/CursorTrail.svelte';
 
 	// give the variables to the pages
 	let { data, children } = $props();
@@ -49,6 +50,7 @@
 	});
 </script>
 
+<Cursor />
 <Header />
 
 {#if showSubHeader}
