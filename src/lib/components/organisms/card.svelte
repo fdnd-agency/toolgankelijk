@@ -1,5 +1,5 @@
 <script>
-	import Dialog from '$lib/components/templates/dialog.svelte';
+	import Dialog from '$lib/components/organisms/dialog.svelte';
 	import NavButton from '$lib/components/molecules/navButton.svelte';
 
 	let {
@@ -16,7 +16,7 @@
 	const typeConfig = $derived(
 		isUrl
 			? {
-					link: `${params?.websiteUID || ''}/${website.slug}`,
+					link: `/audits/${params?.auditUID}/${website.slug}`,
 					url: website.url,
 					title: website.name,
 					edit: 'editUrl',
@@ -24,7 +24,7 @@
 					audit: null
 				}
 			: {
-					link: `/${website.slug}?partner=${website.slug}`,
+					link: `/audits/${website.slug}`,
 					url: website.homepage,
 					title: website.title,
 					edit: 'editPartner',

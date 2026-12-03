@@ -4,7 +4,7 @@
 	import Progressbar from '$lib/components/atoms/Progressbar.svelte';
 	let { principles, urlData } = $props();
 
-	let baseUrl = $derived(`/${urlData.url.website.slug}/${urlData.url.slug}`);
+	let baseUrl = $derived(`/audits/${urlData.url.website.slug}/${urlData.url.slug}`);
 
 	// Get the levels for each principle
 	function getLevelsForPrinciple(principle) {

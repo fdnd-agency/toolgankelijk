@@ -72,12 +72,12 @@ async function syncChecklistForLevel({
  * @type {import('./$types').PageServerLoad}
  */
 export const load = async ({ params, locals, url: pageUrl }) => {
-	const { websiteUID, urlUID, principleUID } = params;
+	const { auditUID, urlUID, principleUID } = params;
 	requireAuthenticatedVerifiedUser(locals);
 
 	const url = await urlRepository.getUrl(urlUID);
 
-	if (!url || url.website?.slug !== websiteUID) {
+	if (!url || url.website?.slug !== auditUID) {
 		throw error(404, {
 			message: 'Not found'
 		});
@@ -127,7 +127,7 @@ export const actions = {
 	 * @type {import('./$types').Actions['updateChecklist']}
 	 */
 	updateChecklist: async ({ request, params }) => {
-		const { websiteUID, urlUID, principleUID } = params;
+		const { auditUID, urlUID, principleUID } = params;
 		const toolboardData = await contentRepository.getToolboard({
 			urlSlug: urlUID,
 			principleSlug: principleUID
@@ -161,7 +161,7 @@ export const actions = {
 				}
 
 				const result = await urlRepository.addSuccessCriteriaToCheck({
-					websiteSlug: websiteUID,
+					websiteSlug: auditUID,
 					urlSlug: urlUID,
 					checkId,
 					successCriteriaId: succescriteriumId
@@ -193,7 +193,7 @@ export const actions = {
 				}
 
 				const result = await urlRepository.removeSuccessCriteriaFromCheck({
-					websiteSlug: websiteUID,
+					websiteSlug: auditUID,
 					urlSlug: urlUID,
 					checkId,
 					successCriteriaId: succescriteriumId
@@ -219,7 +219,7 @@ export const actions = {
 		async function getCheckId() {
 			try {
 				const checkId = await urlRepository.getFirstCheck({
-					websiteSlug: websiteUID,
+					websiteSlug: auditUID,
 					urlSlug: urlUID
 				});
 				return checkId;
