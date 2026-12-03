@@ -11,7 +11,7 @@ export async function load(event) {
 	if (!locals.user.isEmailVerified) {
 		throw redirect(302, '/verify-email');
 	}
-	const { websiteUID } = params;
+	const { auditUID } = params;
 	const first = 20;
 	const skip = parseInt(url.searchParams.get('skip') || '0');
 
@@ -19,7 +19,7 @@ export async function load(event) {
 	const sort = createFilter(url, { name: 'sort', label: 'Sorteren op:', options: sortOptions });
 
 	// Directus sorts all urls of this partner before the page of 20 is taken
-	const data = await partnerRepository.getWebsiteBySlug(websiteUID, {
+	const data = await partnerRepository.getWebsiteBySlug(auditUID, {
 		limit: first,
 		offset: skip,
 		order: sort.value
@@ -49,7 +49,7 @@ export const actions = {
 			const formData = await request.formData();
 			const name = formData.get('name')?.toLowerCase();
 			const formUrl = normalizeHttpUrl(formData.get('url'));
-			const websiteSlug = params.websiteUID;
+			const websiteSlug = params.auditUID;
 
 			if (!name || !formUrl) {
 				return {

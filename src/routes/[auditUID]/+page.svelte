@@ -34,12 +34,12 @@
 </script>
 
 {#if showAddForm}
-	<FormOverlay title="Url toevoegen" closeHref="/{params.websiteUID}">
+	<FormOverlay title="Url toevoegen" closeHref="/{params.auditUID}">
 		<AddForm
 			action="?/addUrl"
 			nameLabel="Pagina titel"
 			urlLabel="Pagina url"
-			closeHref="/{params.websiteUID}"
+			closeHref="/{params.auditUID}"
 		/>
 	</FormOverlay>
 {/if}

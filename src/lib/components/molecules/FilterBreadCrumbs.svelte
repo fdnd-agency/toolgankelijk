@@ -26,7 +26,7 @@
 	let partnerList = $derived(Array.isArray(partners) ? partners : partners?.websites || []);
 
 	let selectedPartner = $derived(
-		params.websiteUID ? partnerList.find(({ slug }) => slug === params.websiteUID) : null
+		params.auditUID ? partnerList.find(({ slug }) => slug === params.auditUID) : null
 	);
 
 	let selectedUrl = $derived(
@@ -68,7 +68,7 @@
 		label="Kies een partner"
 		hideLabel={true}
 		options={partnerOptions}
-		value={params.websiteUID ?? ''}
+		value={params.auditUID ?? ''}
 	/>
 	{#if !enhanced}
 		<button type="submit" name="level" value="partner">Ga</button>

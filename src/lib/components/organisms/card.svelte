@@ -16,7 +16,7 @@
 	const typeConfig = $derived(
 		isUrl
 			? {
-					link: `${params?.websiteUID || ''}/${website.slug}`,
+					link: `${params?.auditUID || ''}/${website.slug}`,
 					url: website.url,
 					title: website.name,
 					edit: 'editUrl',
