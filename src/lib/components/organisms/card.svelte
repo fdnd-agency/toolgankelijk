@@ -1,5 +1,5 @@
 <script>
-	import Dialog from '$lib/components/templates/dialog.svelte';
+	import Dialog from '$lib/components/organisms/dialog.svelte';
 	import NavButton from '$lib/components/molecules/navButton.svelte';
 
 	let {
@@ -24,7 +24,7 @@
 					audit: null
 				}
 			: {
-					link: `/${website.slug}?partner=${website.slug}`,
+					link: `/${website.slug}`,
 					url: website.homepage,
 					title: website.title,
 					edit: 'editPartner',

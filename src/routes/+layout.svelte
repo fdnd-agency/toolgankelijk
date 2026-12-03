@@ -1,7 +1,7 @@
 <script>
 	import { page } from '$app/stores';
 	import { onNavigate } from '$app/navigation';
-	import Header from '$lib/components/templates/header.svelte';
+	import Header from '$lib/components/organisms/header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
 
 	// give the variables to the pages
