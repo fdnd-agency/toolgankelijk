@@ -1,7 +1,11 @@
 <script>
-	// will be redirected to this page when it can not load the page
+	// Error page — animated with GSAP (creative coding spike).
+	// The "0" in the status code is a metro track with a train riding around it.
 	import { page } from '$app/state';
-	import NavButton from '$lib/components/molecules/navButton.svelte';
+	import { gsap } from 'gsap';
+	import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+	import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+	import { SplitText } from 'gsap/SplitText';
 </script>
 
 <section>
