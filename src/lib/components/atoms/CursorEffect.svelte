@@ -3,8 +3,8 @@
   import { T, useTask, useThrelte } from '@threlte/core'
 
   // ---------- Settings ----------
-  const COUNT = 15 // number of cubes in the trail
-  const SIZE = 0.8 // size of the first cube
+  const COUNT = 10 // number of cubes in the trail
+  const SIZE = 0.5 // size of the first cube
   const ZOOM = 50 // camera zoom = pixels per world unit (1 unit = 50px)
   const FOLLOW = 0.01 // lower = faster trail, higher = slower and floatier (keep below 1)
 
