@@ -5,6 +5,7 @@
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
 	import { Canvas } from '@threlte/core'
   	import CursorEffect from '$lib/components/atoms/CursorEffect.svelte'
+	import Checkbox from '$lib/components/molecules/checkbox.svelte'
 
 	// give the variables to the pages
 	let { data, children } = $props();
@@ -67,6 +68,11 @@
 {/if}
 
 <main id="main">
+<label>
+	 <Checkbox />
+	Animatie aan/uitzetten
+</label>
+	
 	{@render children?.()}
 </main>
 
@@ -77,12 +83,21 @@
 </div>
 
 <style>
-	.cursor-effect {
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		padding: 1em 0;
+	}
+
+	:global(html:has(input:checked)) .cursor-effect {
     	position: fixed;
     	inset: 0;
     	width: 100vw;
     	height: 100vh;
     	z-index: 9999;
     	pointer-events: none;
-  	}
+	}
+	
+	
 </style>
