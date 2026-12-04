@@ -6,24 +6,172 @@
 	import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 	import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 	import { SplitText } from 'gsap/SplitText';
+					// sleepers are one fat dashed stroke: perfect for a "chain" effect
+					const sleeperCount = 26;
+					const step = length / sleeperCount;
+					const sleepers = track.querySelector('.sleepers');
+					gsap.set(sleepers, { attr: { 'stroke-dasharray': `4 ${step - 4}` } });
+					track.dataset.length = String(length);
+
+					const carSpacing = 27 / length;
+					track.querySelectorAll('.car').forEach((car, i) => {
+						const start = 1 - i * carSpacing;
+						trainTl.to(
+							car,
+							{
+								motionPath: {
+									path,
+									align: path,
+									alignOrigin: [0.5, 0.5],
+									autoRotate: true,
+									start,
+									end: start + 1
+								},
+								duration: 7,
+								ease: 'none'
+							},
+							0
+						);
+					});
+				});
+
+				if (!motion) {
+					// Reduced motion: show the finished design, train standing still
+					trainTl.progress(0.12).pause();
+					return () => trainTl.kill();
+				}
+
+				// ---- Intro ----
+				const split = SplitText.create('.message', { type: 'chars, words' });
+
+				gsap.set('.digit-shadow', { x: 0, y: 0 });
+				gsap.set('.train', { autoAlpha: 0 });
+
+				const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+				intro
+					.from('.digit-body', {
+						y: -420,
+						rotation: (i) => (i % 2 ? 25 : -25),
+						autoAlpha: 0,
+						transformOrigin: '50% 100%',
+						duration: 1.1,
+						ease: 'bounce.out',
+						stagger: 0.15
+					})
+					.from('.rail', { drawSVG: '0%', duration: 1.2, ease: 'power2.inOut' }, 0.3)
+					.from(
+						'.sleepers',
+						{
+							attr: {
+								'stroke-dashoffset': (i, el) => Number(el.closest('.track').dataset.length) * 3
+							},
+							autoAlpha: 0,
+							duration: 2.2,
+							ease: 'expo.out'
+						},
+						0.5
+					)
+					.to(
+						'.digit-shadow',
+						{ x: 7, y: 7, duration: 0.6, ease: 'back.out(3)', stagger: 0.1 },
+						'-=1.2'
+					)
+					.to('.train', { autoAlpha: 1, duration: 0.4 }, '-=0.8')
+					.add(() => trainTl.play(), '<')
+					.from(
+						split.chars,
+						{
+							y: 30,
+							autoAlpha: 0,
+							rotationX: -90,
+							duration: 0.5,
+							stagger: 0.025,
+							ease: 'back.out(2)'
+						},
+						'-=0.9'
+					)
+					.from(
+						'.home-link',
+						{ scale: 0, autoAlpha: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' },
+						'-=0.5'
+					)
+					.from('.home-link-shadow', { x: -8, y: -8, duration: 0.4, ease: 'back.out(3)' }, '-=0.2');
 </script>
 
-<section>
-	<h1>{page.status}: {page.error.message}</h1>
+<section class="error-page" bind:this={root}>
+	<div class="stage-wrap">
+		<div class="stage">
+			<svg
+				class="code"
+				viewBox="-4 -4 {viewWidth + 8} {DIGIT_HEIGHT + 20}"
+				aria-hidden="true"
+				focusable="false"
+			>
+				{#each digits as digit (digit.x + digit.char)}
+					<g class="digit" data-depth={digit.depth}>
+						<g transform="translate({digit.x} 0)">
+							<g class="digit-body">
+								{#if digit.char === '0'}
+									<g class="track">
+										<path class="sleepers" d={TRACK_CENTER} />
+										<path class="rail" d={RAIL_OUTER} />
+										<path class="rail" d={RAIL_INNER} />
+										<path class="track-center" d={TRACK_CENTER} />
+										<g class="train">
+											{#each Array(CARS) as _, i}
+												<g class="car">
+													{#if i === 0}
+														<path d="M-12 -7 H6 Q13 -7 13 0 Q13 7 6 7 H-12 Z" />
+														<rect class="window" x="4" y="-4" width="4" height="8" rx="1" />
+													{:else}
+														<rect x="-12" y="-7" width="24" height="14" rx="3" />
+													{/if}
+													<rect class="window" x="-8" y="-4" width="4" height="8" rx="1" />
+													<rect class="window" x="-2" y="-4" width="4" height="8" rx="1" />
+												</g>
+											{/each}
+										</g>
+									</g>
+								{:else if digit.char === '4'}
+									<path class="digit-shadow" d={FOUR} />
+									<path class="digit-fill" d={FOUR} />
+								{:else}
+									<text class="digit-shadow digit-text" x="0" y="160">{digit.char}</text>
+									<text class="digit-fill digit-text" x="0" y="160">{digit.char}</text>
+								{/if}
+							</g>
+						</g>
+					</g>
+				{/each}
+			</svg>
+		</div>
+	</div>
 
-	<div class="content-container">
-		<h2><span>Oeps!</span> Er is iets mis gegaan.</h2>
-		<p>
-			De pagina die je zoekt, is helaas niet gevonden. Misschien heb je een verkeerde afslag genomen
-			of is er iets misgegaan tijdens het navigeren van onze tool. Probeer het opnieuw om op de
-			juiste pagina te belanden.
-		</p>
-		<NavButton href="/" showIcon={true} iconName="home"></NavButton>
+	<div class="content">
+		<h1>
+			<span class="visually-hidden">Foutcode {status}:</span>
+			<span class="message">{message}</span>
+		</h1>
+
+		<a class="home-link" href="/">
+			<span class="home-link-shadow" aria-hidden="true"></span>
+			<span class="home-link-label">Terug naar home</span>
+		</a>
 	</div>
 </section>
 
 <style>
 	section {
+	.rail {
+		stroke: var(--pink);
+		stroke-width: 4;
+	}
+
+	.sleepers {
+		stroke: var(--pink);
+		stroke-width: 30;
+		stroke-dasharray: 4 10;
+	}
 		display: flex;
 		gap: 1rem;
 		align-items: center;
@@ -40,5 +188,6 @@
 		padding: 2em;
 		margin: 1em 0.75em;
 		border-radius: 0.5em;
+		perspective: 400px;
 	}
 </style>
