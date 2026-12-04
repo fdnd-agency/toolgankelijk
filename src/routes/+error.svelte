@@ -44,7 +44,27 @@
 	const RAIL_OUTER = stadium(44);
 	const RAIL_INNER = stadium(26);
 
+	const CARS = 3;
+
+	$effect(() => {
+		// re-run when the status changes (navigating between errors)
+		status;
+
+		gsap.registerPlugin(MotionPathPlugin, DrawSVGPlugin, SplitText);
+
+		const mm = gsap.matchMedia(root);
+
+		mm.add(
+			{
+				motion: '(prefers-reduced-motion: no-preference)',
+				finePointer: '(pointer: fine)'
+			},
+			(context) => {
+				const { motion, finePointer } = context.conditions;
+
 				const tracks = gsap.utils.toArray('.track');
+				const cleanups = [];
+
 				// ---- Train: every car follows the centre line of every "0" ----
 				const trainTl = gsap.timeline({ repeat: -1, paused: true });
 				tracks.forEach((track) => {
@@ -292,6 +312,8 @@
 	.stage {
 		transform-style: preserve-3d;
 	}
+		/* starts on the offset position for no-JS / reduced motion users */
+		transform: translate(7px, 7px);
 	.rail,
 	.sleepers,
 	.track-center {
@@ -325,5 +347,20 @@
 		margin: 1em 0.75em;
 		border-radius: 0.5em;
 		perspective: 400px;
+	}
+		transform: translate(7px, 7px);
+	.home-link:focus-visible {
+		outline: 3px solid var(--color-primary-darkest, #470025);
+		outline-offset: 6px;
+	}
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
 	}
 </style>
