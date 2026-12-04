@@ -6,6 +6,34 @@
 	import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 	import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 	import { SplitText } from 'gsap/SplitText';
+	// Lay out the characters of the status code next to each other inside the SVG viewBox
+	const DIGIT_HEIGHT = 170;
+	const GAP = 14;
+	const widths = { 4: 130, 0: 100 };
+	const digits = $derived.by(() => {
+		let x = 0;
+		return status.split('').map((char, i) => {
+			const width = widths[char] ?? 110;
+			const digit = { char, x, width, depth: (i - (status.length - 1) / 2) * 0.6 + 1 };
+			x += width + GAP;
+			return digit;
+		});
+	});
+	const viewWidth = $derived(
+		digits.reduce((sum, d) => sum + d.width, 0) + GAP * (digits.length - 1) + 12
+	);
+
+	// A slanted, chunky "4" (130 × 170)
+	const FOUR =
+		'M58 0 L90 8 L42 110 L80 110 L80 68 L108 68 L108 110 L126 110 L126 136 L108 136 L108 170 L80 170 L80 136 L4 136 L4 110 Z';
+
+	// Stadium shaped track for the "0" (100 × 170): centre line, outer rail, inner rail
+	const stadium = (r) =>
+		`M${50 - r} 52 A${r} ${r} 0 0 1 ${50 + r} 52 L${50 + r} 118 A${r} ${r} 0 0 1 ${50 - r} 118 Z`;
+	const TRACK_CENTER = stadium(35);
+	const RAIL_OUTER = stadium(44);
+	const RAIL_INNER = stadium(26);
+
 				const tracks = gsap.utils.toArray('.track');
 				// ---- Train: every car follows the centre line of every "0" ----
 				const trainTl = gsap.timeline({ repeat: -1, paused: true });
@@ -103,6 +131,82 @@
 						'-=0.5'
 					)
 					.from('.home-link-shadow', { x: -8, y: -8, duration: 0.4, ease: 'back.out(3)' }, '-=0.2');
+
+				// ---- Mouse effects (only for mouse / trackpad users) ----
+				if (finePointer) {
+					const stage = root.querySelector('.stage');
+					const tiltX = gsap.quickTo(stage, 'rotationX', { duration: 0.8, ease: 'power3' });
+					const tiltY = gsap.quickTo(stage, 'rotationY', { duration: 0.8, ease: 'power3' });
+
+					const layers = gsap.utils.toArray('.digit').map((el) => ({
+						depth: Number(el.dataset.depth),
+						x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }),
+						y: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3' })
+					}));
+
+					const shadows = gsap.utils.toArray('.digit-shadow, .home-link-shadow').map((el) => ({
+						x: gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }),
+						y: gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' })
+					}));
+
+					const link = root.querySelector('.home-link');
+					const linkX = gsap.quickTo(link, 'x', { duration: 0.4, ease: 'power3' });
+					const linkY = gsap.quickTo(link, 'y', { duration: 0.4, ease: 'power3' });
+
+					const onMove = (e) => {
+						// -1 … 1 from the centre of the window
+						const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+						const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+						tiltY(nx * 14);
+						tiltX(-ny * 10);
+						layers.forEach((l) => {
+							l.x(nx * 14 * l.depth);
+							l.y(ny * 10 * l.depth);
+						});
+
+						// the mouse is a light source: shadows fall away from it
+						if (!intro.isActive()) {
+							shadows.forEach((s) => {
+								s.x(7 - nx * 9);
+								s.y(7 - ny * 9);
+							});
+						}
+
+						// magnetic button
+						const r = link.getBoundingClientRect();
+						const dx = e.clientX - (r.left + r.width / 2);
+						const dy = e.clientY - (r.top + r.height / 2);
+						if (Math.hypot(dx, dy) < 140) {
+							linkX(dx * 0.3);
+							linkY(dy * 0.3);
+						} else {
+							linkX(0);
+							linkY(0);
+						}
+					};
+
+					const onLeave = () => {
+						tiltX(0);
+						tiltY(0);
+						linkX(0);
+						linkY(0);
+					};
+
+					window.addEventListener('pointermove', onMove);
+					document.documentElement.addEventListener('pointerleave', onLeave);
+					cleanups.push(() => {
+						window.removeEventListener('pointermove', onMove);
+						document.documentElement.removeEventListener('pointerleave', onLeave);
+					});
+				}
+
+				return () => cleanups.forEach((fn) => fn());
+			}
+		);
+
+		return () => mm.revert();
+	});
 </script>
 
 <section class="error-page" bind:this={root}>
@@ -169,6 +273,15 @@
 
 <style>
 	section {
+	/* ---------- 404 ---------- */
+	.stage-wrap {
+		perspective: 900px;
+		width: min(100%, 30rem);
+	}
+
+	.stage {
+		transform-style: preserve-3d;
+	}
 	.rail,
 	.sleepers,
 	.track-center {
