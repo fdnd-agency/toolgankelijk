@@ -135,6 +135,11 @@
 		visibility: visible;
 	}
 
+	@media (prefers-reduced-motion:reduce){
+		.echo {
+			display: none;
+		}
+	}
 	.echo {
 		mix-blend-mode: var(--blend);
 	}
