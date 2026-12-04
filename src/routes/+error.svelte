@@ -6,6 +6,13 @@
 	import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 	import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 	import { SplitText } from 'gsap/SplitText';
+				const tracks = gsap.utils.toArray('.track');
+				// ---- Train: every car follows the centre line of every "0" ----
+				const trainTl = gsap.timeline({ repeat: -1, paused: true });
+				tracks.forEach((track) => {
+					const path = track.querySelector('.track-center');
+					const length = path.getTotalLength();
+
 					// sleepers are one fat dashed stroke: perfect for a "chain" effect
 					const sleeperCount = 26;
 					const step = length / sleeperCount;
@@ -162,6 +169,12 @@
 
 <style>
 	section {
+	.rail,
+	.sleepers,
+	.track-center {
+		fill: none;
+	}
+
 	.rail {
 		stroke: var(--pink);
 		stroke-width: 4;
