@@ -93,9 +93,8 @@
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (!hasMouse || reducedMotion) return;
 
-		horizontalSet = gsap.quickSetter(box, 'x', 'px');
-		verticalSet = gsap.quickSetter(box, 'y', 'px');
-
+		horizontalSet = gsap.quickTo(box, 'x', { duration: 0.2, ease: 'power3.out' });
+		verticalSet = gsap.quickTo(box, 'y', { duration: 0.2, ease: 'power3.out' });
 		window.addEventListener('pointermove', follow);
 		document.documentElement.addEventListener('mouseleave', hide);
 
