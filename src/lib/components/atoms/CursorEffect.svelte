@@ -1,3 +1,4 @@
+<!-- AI Disclosure: This Threlte animation code was generated with Claude and tested/integrated by me (Sieuwke) for this assignment. -->
 <script lang="ts">
   import { T, useTask, useThrelte } from '@threlte/core'
 
