@@ -6,6 +6,16 @@
 	import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 	import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 	import { SplitText } from 'gsap/SplitText';
+
+	let root;
+
+	const status = $derived(String(page.status ?? 404));
+	const message = $derived(
+		page.status === 404
+			? 'Pagina niet gevonden...'
+			: (page.error?.message ?? 'Er is iets misgegaan...')
+	);
+
 	// Lay out the characters of the status code next to each other inside the SVG viewBox
 	const DIGIT_HEIGHT = 170;
 	const GAP = 14;
