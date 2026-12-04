@@ -302,7 +302,19 @@
 </section>
 
 <style>
-	section {
+	.error-page {
+		--pink: var(--color-primary, #b9005f);
+		--white: var(--color-neutral-white, #fff);
+
+		position: relative;
+		display: grid;
+		justify-items: center;
+		gap: 2.5rem;
+		padding: 4rem var(--margin-page-inline, 5%) 6rem;
+		background: var(--white);
+		overflow: hidden;
+	}
+
 	/* ---------- 404 ---------- */
 	.stage-wrap {
 		perspective: 900px;
@@ -312,8 +324,33 @@
 	.stage {
 		transform-style: preserve-3d;
 	}
+
+	.code {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+
+	.digit-fill {
+		fill: var(--pink);
+	}
+
+	.digit-shadow {
+		fill: var(--white);
+		stroke: var(--pink);
+		stroke-width: 2.5;
 		/* starts on the offset position for no-JS / reduced motion users */
 		transform: translate(7px, 7px);
+	}
+
+	.digit-text {
+		font-family: 'Fira Sans', sans-serif;
+		font-size: 190px;
+		font-weight: 700;
+		font-style: italic;
+	}
+
 	.rail,
 	.sleepers,
 	.track-center {
@@ -330,29 +367,70 @@
 		stroke-width: 30;
 		stroke-dasharray: 4 10;
 	}
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		background-color: var(--c-container);
-		padding: 2em;
-		border-top: 12px solid var(--c-pink);
-		margin: 1em 0.75em;
-		border-radius: 0.5em;
+
+	.car > path,
+	.car > rect:not(.window) {
+		fill: var(--white);
+		stroke: var(--color-primary-darkest, #470025);
+		stroke-width: 2;
 	}
 
-	.content-container {
-		gap: 1rem;
-		background-color: var(--c-container);
-		padding: 2em;
-		margin: 1em 0.75em;
-		border-radius: 0.5em;
+	.window {
+		fill: var(--color-accent-secondary, #46becd);
+	}
+
+	/* ---------- text + button ---------- */
+	.content {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		width: min(100%, 44rem);
+	}
+
+	h1 {
+		margin: 0;
+		color: var(--pink);
+		font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+		font-weight: 700;
 		perspective: 400px;
 	}
+
+	.home-link {
+		position: relative;
+		display: inline-block;
+		isolation: isolate;
+		text-decoration: none;
+		font-weight: 700;
+		color: var(--white);
+	}
+
+	.home-link-label {
+		display: block;
+		padding: 0.75em 1.5em;
+		background: var(--pink);
+		transition: background-color 0.2s;
+	}
+
+	.home-link-shadow {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border: 2px solid var(--pink);
+		background: var(--white);
 		transform: translate(7px, 7px);
+	}
+
+	.home-link:hover .home-link-label {
+		background: var(--color-primary-darkest, #470025);
+	}
+
 	.home-link:focus-visible {
 		outline: 3px solid var(--color-primary-darkest, #470025);
 		outline-offset: 6px;
 	}
+
 	.visually-hidden {
 		position: absolute;
 		width: 1px;
@@ -362,5 +440,12 @@
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
 		border: 0;
+	}
+
+	@media (max-width: 40rem) {
+		.content {
+			flex-direction: column;
+			text-align: center;
+		}
 	}
 </style>
