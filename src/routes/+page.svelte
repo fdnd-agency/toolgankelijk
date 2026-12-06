@@ -5,5 +5,5 @@
 
 <section>
 	<h1>Toolgankelijk</h1>
-	<NavButton href="/audits">Naar de audits</NavButton>
+	<NavButton href="/audits">Bekijk alle audits</NavButton>
 </section>

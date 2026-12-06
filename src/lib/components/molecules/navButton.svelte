@@ -76,6 +76,10 @@
 		line-height: 1; /* Prevents awkward SVG shifting */
 	}
 
+	.text {
+		white-space: nowrap;
+	}
+
 	.primary {
 		background-color: var(--color-primary);
 		color: var(--color-neutral-white);
@@ -104,16 +108,16 @@
 	}
 
 	.medium {
-		width: 8em;
+		min-width: 8em;
 		height: 3em;
 	}
 
 	.large {
-		width: 12em;
+		min-width: 12em;
 	}
 
 	.xlarge {
-		width: 16em;
+		min-width: 16em;
 	}
 
 	.full {
@@ -123,10 +127,10 @@
 
 	@media (max-width: 1080px) {
 		.medium {
-			width: 6em;
+			min-width: 6em;
 		}
 		.large {
-			width: 8em;
+			min-width: 8em;
 		}
 	}
 
