@@ -1,10 +1,8 @@
 <script>
-	import { page } from '$app/stores'
 	import SkipLink from '../atoms/skipLink.svelte'
 	import Logo from '../atoms/logoHeader.svelte'
 	import NavLinks from '../molecules/navLinks.svelte'
 	import Hamburger from '$lib/components/organisms/hamburgerMenu.svelte'
-	
 </script>
 
 <header>
