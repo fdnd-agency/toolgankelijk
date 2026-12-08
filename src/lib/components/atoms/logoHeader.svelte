@@ -12,6 +12,12 @@
 	a {
 		color: var(--color-neutral-white);
 		text-decoration: none;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-neutral-white);
+			outline-offset: 6px;
+			border-radius: var(--border-radius-s);
+		}
 	}
 
 	.desktop-logo {

@@ -133,9 +133,7 @@ header {
 }
 
 #main:focus {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 4px;
-	border-radius: var(--border-radius-m);
+    outline: none
 }
 
 /* Text styles */
