@@ -6,9 +6,7 @@
 </script>
 
 <header>
-	<NavButton effect="invisible" class="disabled" href="#main"
-		>Jump directly to main content</NavButton
-	>
+	<a href="#main" class="skip-link">Ga direct naar de inhoud</a>
 
 	<Logo />
 
@@ -86,5 +84,36 @@
 	p {
 		margin: 0;
 		padding: 0;
+	}
+
+	.skip-link {
+		position: absolute;
+		top: -10em;
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 0.5em 1em;
+		border-radius: var(--border-radius-m);
+		font-weight: 600;
+		background: var(--color-primary-lightest);
+		color: var(--color-primary);
+		z-index: 100;
+		text-decoration: none;
+	}
+
+	.skip-link:focus {
+		animation: --skip-link-drop 0.1s ease-in-out forwards;
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: --skip-link-drop 0.3s ease-in-out forwards;
+		}
+	}
+
+	@keyframes --skip-link-drop {
+		0% {
+			top: 0;
+		}
+		100% {
+			top: 2em;
+		}
 	}
 </style>
