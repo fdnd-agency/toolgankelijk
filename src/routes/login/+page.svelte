@@ -1,8 +1,54 @@
 <script>
-	import { enhance } from '$app/forms';
+	import { tick } from 'svelte';
+	import { enhance, applyAction } from '$app/forms';
 	import NavButton from '$lib/components/molecules/navButton.svelte';
+	import Icon from '$lib/components/atoms/icon.svelte';
+	import LoginSuccess from '$lib/components/molecules/LoginSuccess.svelte';
+	import { delay } from '$lib/utils/delay.js';
+	import { isLoginSuccess, LOGIN_SUCCESS_HOLD_MS } from '$lib/utils/loginTransition.js';
 
 	let { form } = $props();
+
+	// true once the login worked: the button then says "Ingelogd"
+	let loggedIn = $state(false);
+	// true while the full-screen pink success screen is shown (not with reduced motion)
+	let showOverlay = $state(false);
+
+	// grows the login button into the full-screen success screen (Figma frame 1)
+	async function spreadButton() {
+		if (!document.startViewTransition) {
+			// no view transitions: just show the success screen
+			showOverlay = true;
+			return;
+		}
+
+		const transition = document.startViewTransition(async () => {
+			showOverlay = true;
+			// wait until Svelte has put the overlay in the DOM, so the browser can take the "new" snapshot
+			await tick();
+		});
+		await transition.finished;
+	}
+
+	function handleLogin() {
+		return async ({ result, update }) => {
+			if (isLoginSuccess(result)) {
+				loggedIn = true;
+
+				const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (!reducedMotion) {
+					await spreadButton();
+				}
+
+				await delay(LOGIN_SUCCESS_HOLD_MS);
+				// follows the redirect to / (this starts the view transition in +layout.svelte)
+				await applyAction(result);
+			} else {
+				// failed login or /verify-email: behave exactly as before
+				await update();
+			}
+		};
+	}
 </script>
 
 <svelte:head>
@@ -11,7 +57,12 @@
 
 <section class="form-container">
 	<div class="form-background">
-		<form method="post" action="?/signin" use:enhance>
+		<form
+			method="post"
+			action="?/signin"
+			use:enhance={handleLogin}
+			class:has-overlay={showOverlay}
+		>
 			<div class="form-login">
 				<h1 class="form-title">Inloggen</h1>
 
@@ -33,7 +84,25 @@
 					<a class="link-password" href="/info">Wachtwoord vergeten?</a>
 				</p>
 
-				<NavButton aria="Inloggen" size="medium" variant="primary" type="submit">Log in</NavButton>
+				<NavButton
+					aria={loggedIn ? 'Ingelogd' : 'Inloggen'}
+					size="medium"
+					variant="primary"
+					type="submit"
+					disabled={loggedIn}
+				>
+					{#if loggedIn}
+						Ingelogd
+						<span class="button-check" aria-hidden="true">
+							<Icon showIcon={true} iconName="check" />
+						</span>
+					{:else}
+						Log in
+					{/if}
+				</NavButton>
+
+				<!-- announces the successful login to screen readers (always rendered, so the change is picked up) -->
+				<p class="visually-hidden" role="status">{loggedIn ? 'Ingelogd' : ''}</p>
 
 				<p class="error-message">{form?.message ?? ''}</p>
 
@@ -46,7 +115,38 @@
 	</div>
 </section>
 
+{#if showOverlay}
+	<LoginSuccess />
+{/if}
+
 <style>
+	/* names for the spread: the button (and its text) grows into the success screen.
+	   Only while the success screen is not shown, because a name may exist only once. */
+	form:not(.has-overlay) :global(.navbutton) {
+		view-transition-name: login-surface;
+	}
+
+	form:not(.has-overlay) :global(.navbutton .text) {
+		view-transition-name: login-status;
+	}
+
+	.button-check {
+		display: inline-flex;
+		vertical-align: middle;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
 	.form-container {
 		display: flex;
 		justify-content: center;

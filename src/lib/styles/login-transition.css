@@ -1,0 +1,19 @@
+/*
+ * View transitions for logging in.
+ * ::view-transition-* pseudo-elements live on the document, so these rules have to be global.
+ */
+
+/* ---------- 1. Spread: the login button grows into the success screen (login page) ---------- */
+
+/* the pink surface (button → full screen) and the text (button → centre) move together */
+::view-transition-group(login-surface),
+::view-transition-group(login-status) {
+	animation-duration: 400ms;
+	animation-timing-function: ease-out;
+}
+
+/* stretch the pink snapshots to the box while it grows, instead of keeping the button's aspect ratio */
+::view-transition-old(login-surface),
+::view-transition-new(login-surface) {
+	height: 100%;
+}
