@@ -18,7 +18,8 @@
 
 	.skip-link:focus {
 		animation: --skip-link-drop 0.1s ease-in-out forwards;
-		outline: 2px solid var(--color-primary);
+		outline: 2px solid var(--color-neutral-white);
+		outline-offset: 4px;
 
 		@media (prefers-reduced-motion: no-preference) {
 			animation: --skip-link-drop 0.3s ease-in-out forwards;
