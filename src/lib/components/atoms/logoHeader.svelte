@@ -1,6 +1,6 @@
 <script>
-	import LogoMobileIcon from './icons/logoMobileIcon.svelte'
-	import LogoDesktopIcon from './icons/logoDesktopIcon.svelte'
+	import LogoMobileIcon from './icons/LogoMobileIcon.svelte'
+	import LogoDesktopIcon from './icons/LogoDesktopIcon.svelte'
 </script>
 
 <a class="logo-header" href="/" aria-label="Vervoerregio Amsterdam, naar de homepagina">

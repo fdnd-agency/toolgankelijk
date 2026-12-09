@@ -1,7 +1,7 @@
 <script>
-	import SkipLink from '../atoms/skipLink.svelte'
-	import Logo from '../atoms/logoHeader.svelte'
-	import NavLinks from '../molecules/navLinks.svelte'
+	import SkipLink from '../atoms/SkipLink.svelte'
+	import Logo from '../atoms/LogoHeader.svelte'
+	import NavLinks from '../molecules/NavLinks.svelte'
 	import Hamburger from '$lib/components/organisms/hamburgerMenu.svelte'
 </script>
 
