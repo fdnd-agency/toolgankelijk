@@ -50,4 +50,16 @@ describe('/header.svelte', () => {
         expect(infoLink.getAttribute('aria-current')).toBe('page');
         expect(accountLink.getAttribute('aria-current')).toBeNull();
     });
+
+    it('marks the Account label for the login transition', () => {
+        render(Header, { props });
+
+        const label = screen
+            .getByRole('link', { name: 'Account' })
+            .querySelector('.nav-account-label');
+        expect(label?.textContent).toBe('Account');
+        expect(
+            screen.getByRole('link', { name: 'Home' }).querySelector('.nav-account-label')
+        ).toBeNull();
+    });
 });

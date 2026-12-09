@@ -8,7 +8,8 @@
 	{#each links as link}
 		<a href={link.href} aria-current={$page.url.pathname === link.href ? 'page' : undefined}>
 			<Icon showIcon={true} iconName={link.iconName} size="small" />
-			<span>{link.label}</span>
+			<!-- the Account label is where "Ingelogd" lands in the login transition -->
+			<span class:nav-account-label={link.href === '/account'}>{link.label}</span>
 		</a>
 	{/each}
 </nav>
@@ -32,9 +33,14 @@
 		gap: 0.2em;
 		padding: 0.2em 0;
 		font-size: clamp(1.1em, 2dvw, 1.3em);
+		/* fallback for browsers without contrast-color() */
 		color: var(--color-neutral-white);
+		/* black on a light header, white on a dark header */
+		color: contrast-color(var(--header-bg));
 		text-decoration: none;
-		transition: scale 0.1s ease;
+		transition:
+			scale 0.1s ease,
+			color 0.2s ease;
 
 		&:last-of-type {
 			margin-left: auto;

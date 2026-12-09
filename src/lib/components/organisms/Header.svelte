@@ -17,7 +17,9 @@
 		width: 100%;
 		box-sizing: border-box;
 		height: 15vh;
-		background-color: var(--color-primary);
+		/* logo and nav links pick their text colour from this with contrast-color() */
+		--header-bg: var(--color-primary);
+		background-color: var(--header-bg);
 		display: flex;
 		align-items: center;
 		gap: var(--gap-big);
