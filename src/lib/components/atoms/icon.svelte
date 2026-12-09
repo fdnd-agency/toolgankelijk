@@ -8,6 +8,7 @@
 	import AlphabeticalIcon from '$lib/components/atoms/icons/alphabeticalIcon.svelte';
 	import ArrowIcon from '$lib/components/atoms/icons/arrowIcon.svelte';
 	import AuditIcon from '$lib/components/atoms/icons/auditIcon.svelte';
+	import AuditsIcon from '$lib/components/atoms/icons/AuditsIcon.svelte';
 	import BulbIcon from '$lib/components/atoms/icons/bulbIcon.svelte';
 	import CheckIcon from '$lib/components/atoms/icons/checkIcon.svelte';
 	import CrossIcon from '$lib/components/atoms/icons/crossIcon.svelte';
@@ -28,6 +29,7 @@
 		alphabetical: AlphabeticalIcon,
 		arrow: ArrowIcon,
 		audit: AuditIcon,
+		audits: AuditsIcon,
 		bulb: BulbIcon,
 		check: CheckIcon,
 		cross: CrossIcon,

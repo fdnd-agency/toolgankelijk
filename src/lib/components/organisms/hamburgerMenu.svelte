@@ -80,12 +80,14 @@
 
 <style>
 	.hamburger-wrapper {
-		display: none;
-		@media (max-width: 720px) {
-			display: block;
-			position: absolute;
-			right: 5%;
+		display: block;
+		position: absolute;
+		right: 5%;
+
+		@container header (min-width: 700px) {
+			display: none;
 		}
+
 	}
 
 	.hamburger-menu {
