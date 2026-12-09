@@ -38,9 +38,7 @@
 		/* black on a light header, white on a dark header */
 		color: contrast-color(var(--header-bg));
 		text-decoration: none;
-		transition:
-			scale 0.1s ease,
-			color 0.2s ease;
+		transition: scale 0.1s ease;
 
 		&:last-of-type {
 			margin-left: auto;

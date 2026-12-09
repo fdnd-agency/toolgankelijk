@@ -4,6 +4,7 @@
 	import Header from '$lib/components/organisms/Header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
 	import '$lib/styles/login-transition.css';
+	import { isLoginTransition, LOGIN_TRANSITION_CLASS } from '$lib/utils/loginTransition.js';
 
 	// give the variables to the pages
 	let { data, children } = $props();
@@ -32,15 +33,28 @@
 	// the subheader (heading, breadcrumbs, filters) only belongs to the audit pages
 	let showSubHeader = $derived($page.url.pathname.startsWith('/audits'));
 
-	//
+	// animates every page change with a view transition (default: crossfade)
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
 
+		// login → home page gets its own animation (src/lib/styles/login-transition.css),
+		// scoped to a class on <html> that only exists during this transition
+		const isLogin = isLoginTransition(navigation);
+		if (isLogin) {
+			document.documentElement.classList.add(LOGIN_TRANSITION_CLASS);
+		}
+
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
 			});
+
+			if (isLogin) {
+				transition.finished.finally(() => {
+					document.documentElement.classList.remove(LOGIN_TRANSITION_CLASS);
+				});
+			}
 		});
 	});
 </script>

@@ -8,7 +8,7 @@
 /* the pink surface (button → full screen) and the text (button → centre) move together */
 ::view-transition-group(login-surface),
 ::view-transition-group(login-status) {
-	animation-duration: 400ms;
+	animation-duration: 800ms;
 	animation-timing-function: ease-out;
 }
 
@@ -16,4 +16,373 @@
 ::view-transition-old(login-surface),
 ::view-transition-new(login-surface) {
 	height: 100%;
+}
+
+/*
+ * Make the spread lively: while the box grows from the button to the full screen, the pink wobbles
+ * as a blob. The shape is in percentages of the growing box, so the wobble grows along with it.
+ * Only for the spread: during the login → home transition (.login-transition) these must not apply.
+ * Both snapshots are plain pink (the text is its own layer), so the new one alone is enough.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+		html:not(.login-transition)::view-transition-old(login-surface) {
+			animation: none;
+			opacity: 0;
+		}
+
+		html:not(.login-transition)::view-transition-new(login-surface) {
+			animation: login-spread-blob 800ms both;
+		}
+	}
+}
+
+@keyframes login-spread-blob {
+	/* 8 curves around the edge (corners and middles of the sides), the same in every step */
+	0% {
+		/* the box as it is: the button */
+		animation-timing-function: ease-out;
+		clip-path: shape(
+			from 50% 0%,
+			curve to 100% 0% with 66% 0% / 83% 0%,
+			curve to 100% 50% with 100% 17% / 100% 33%,
+			curve to 100% 100% with 100% 66% / 100% 83%,
+			curve to 50% 100% with 83% 100% / 66% 100%,
+			curve to 0% 100% with 33% 100% / 17% 100%,
+			curve to 0% 50% with 0% 83% / 0% 66%,
+			curve to 0% 0% with 0% 33% / 0% 17%,
+			curve to 50% 0% with 17% 0% / 33% 0%,
+			close
+		);
+	}
+
+	45% {
+		/* a blob: the corners pull in round, the sides bulge a little unevenly */
+		animation-timing-function: ease-in-out;
+		clip-path: shape(
+			from 50% 2%,
+			curve to 90% 8% with 64% 0% / 80% 2%,
+			curve to 98% 46% with 100% 16% / 96% 32%,
+			curve to 88% 92% with 100% 62% / 98% 84%,
+			curve to 46% 98% with 78% 100% / 62% 96%,
+			curve to 10% 90% with 30% 100% / 18% 98%,
+			curve to 3% 52% with 2% 82% / 6% 66%,
+			curve to 8% 10% with 0% 38% / 2% 18%,
+			curve to 50% 2% with 16% 2% / 34% 4%,
+			close
+		);
+	}
+
+	100% {
+		/* the full screen again */
+		clip-path: shape(
+			from 50% 0%,
+			curve to 100% 0% with 66% 0% / 83% 0%,
+			curve to 100% 50% with 100% 17% / 100% 33%,
+			curve to 100% 100% with 100% 66% / 100% 83%,
+			curve to 50% 100% with 83% 100% / 66% 100%,
+			curve to 0% 100% with 33% 100% / 17% 100%,
+			curve to 0% 50% with 0% 83% / 0% 66%,
+			curve to 0% 0% with 0% 33% / 0% 17%,
+			curve to 50% 0% with 17% 0% / 33% 0%,
+			close
+		);
+	}
+}
+
+/* ---------- 2. Login page → home page (only while <html> has .login-transition) ---------- */
+/*
+ * Over --login-duration (timeline in @keyframes login-blob):
+ *   - the pink screen turns into a liquid blob and pulls together behind "Account",
+ *     breathes, charges up and shoots to the left to fill the header bar
+ *   - "Ingelogd ✓" moves to the Account link together with the blob and turns into "Account" at the end
+ *
+ * Layers, top to bottom: text > logo + nav > pink blob > home page.
+ * The real header stays hidden until the end; the blob ends in exactly its shape, so the swap is invisible.
+ */
+
+html.login-transition {
+	/* pseudo-elements inherit these from <html> */
+	--login-duration: 2000ms;
+	--login-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* --- names on the NEW page (home). The login page has .login-success, the home page does not --- */
+	html.login-transition:not(:has(.login-success)) {
+		& header {
+			view-transition-name: site-header;
+		}
+
+		& .logo-header {
+			view-transition-name: header-logo;
+		}
+
+		& header nav {
+			view-transition-name: header-nav;
+		}
+
+		& .nav-account-label {
+			view-transition-name: login-status;
+		}
+
+		/* logo and links are captured as if the header were white, so contrast-color() makes them black */
+		& .logo-header,
+		& header nav {
+			--header-bg: white;
+		}
+
+		/* except "Account": it is on the pink blob the whole time, so it stays white */
+		& header nav a:has(.nav-account-label) {
+			--header-bg: var(--color-primary);
+		}
+
+		/* the Account icon gets its own layer, so the invert of the nav layer does not turn it black */
+		& header nav a:has(.nav-account-label) svg {
+			view-transition-name: header-account-icon;
+		}
+	}
+
+	/* --- the page itself: the home page is there straight away, the login page is gone --- */
+	html.login-transition::view-transition-old(root) {
+		animation: none;
+		opacity: 0;
+	}
+
+	html.login-transition::view-transition-new(root) {
+		animation: none;
+	}
+
+	/* --- the real header: hidden until the blob has become the header --- */
+	html.login-transition::view-transition-old(site-header),
+	html.login-transition::view-transition-new(site-header) {
+		animation: none;
+		opacity: 0;
+	}
+
+	/* --- the pink success screen (named login-surface in LoginSuccess.svelte) becomes the blob --- */
+	html.login-transition::view-transition-group(login-surface) {
+		z-index: 1;
+	}
+
+	html.login-transition::view-transition-old(login-surface) {
+		animation: login-blob-fallback var(--login-duration) var(--login-ease) both;
+	}
+
+	@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+		html.login-transition::view-transition-old(login-surface) {
+			animation-name: login-blob;
+		}
+	}
+
+	/* --- logo and nav: black on the white page, white again once the blob flows over them --- */
+	html.login-transition::view-transition-group(header-logo),
+	html.login-transition::view-transition-group(header-nav) {
+		z-index: 2;
+	}
+
+	html.login-transition::view-transition-old(header-logo),
+	html.login-transition::view-transition-new(header-logo),
+	html.login-transition::view-transition-old(header-nav),
+	html.login-transition::view-transition-new(header-nav) {
+		/* the snapshot is black text on a transparent background, so invert(1) makes it white */
+		animation: header-text-to-white var(--login-duration) var(--login-ease) both;
+	}
+
+	/* --- the Account icon: white on the pink blob the whole time, so no animation --- */
+	html.login-transition::view-transition-group(header-account-icon) {
+		z-index: 2;
+	}
+
+	html.login-transition::view-transition-old(header-account-icon),
+	html.login-transition::view-transition-new(header-account-icon) {
+		animation: none;
+	}
+
+	/* --- "Ingelogd ✓" moves to "Account" in the same movement and turns into it at the end --- */
+	html.login-transition::view-transition-group(login-status) {
+		z-index: 3;
+		/* arrives behind "Account" together with the drop (50%, see login-blob) */
+		animation-duration: calc(var(--login-duration) * 0.5);
+		animation-timing-function: var(--login-ease);
+	}
+
+	html.login-transition::view-transition-old(login-status) {
+		animation: login-fade-out 200ms ease calc(var(--login-duration) - 200ms) both;
+	}
+
+	html.login-transition::view-transition-new(login-status) {
+		animation: login-fade-in 200ms ease calc(var(--login-duration) - 200ms) both;
+	}
+
+	/* narrow screens: the nav (with "Account") is hidden, so the text has nowhere to go and fades out.
+	   700px is the header's content width where the nav appears; the header has 5% padding on each side */
+	@media (max-width: 777px) {
+		html.login-transition::view-transition-old(login-status) {
+			animation: login-fade-out 300ms ease both;
+		}
+	}
+}
+
+/* reduced motion: no shapes, no movement, only a short crossfade from the login page to the home page */
+@media (prefers-reduced-motion: reduce) {
+	html.login-transition::view-transition-old(root),
+	html.login-transition::view-transition-new(root) {
+		animation-duration: 200ms;
+	}
+}
+
+/*
+ * The blob. Every step has the same commands (from, line, 5 curves, close), so the browser can
+ * morph smoothly between them. The pink screen covers the whole viewport, and the header is 15vh
+ * high, so 15% is exactly the bottom of the header.
+ */
+@keyframes login-blob {
+	/*
+	 * Timeline (percent of --login-duration):
+	 *   0 – 50%   pull together: full screen → wavy blob → round drop behind "Account"
+	 *   50 – 88%  charge: the drop pulls in to the right and gets smaller and tighter
+	 *   88 – 100% shoot: it shoots to the left over the header, round front first
+	 * Each step has its own easing (an easing on the whole animation would restart at every keyframe).
+	 */
+	0% {
+		/* full screen */
+		animation-timing-function: cubic-bezier(0.5, 0, 1, 1); /* speed up */
+		clip-path: shape(
+			from 0% 0%,
+			line to 100% 0%,
+			curve to 100% 100% with 100% 33% / 100% 66%,
+			curve to 66% 100% with 88% 100% / 77% 100%,
+			curve to 33% 100% with 55% 100% / 44% 100%,
+			curve to 0% 100% with 22% 100% / 11% 100%,
+			curve to 0% 0% with 0% 66% / 0% 33%,
+			close
+		);
+	}
+
+	25% {
+		/* a big wavy blob that pulls back towards the top-right */
+		animation-timing-function: cubic-bezier(0, 0, 0.5, 1); /* slow down into the drop */
+		clip-path: shape(
+			from 22% 0%,
+			line to 100% 0%,
+			curve to 100% 78% with 100% 30% / 100% 55%,
+			curve to 78% 66% with 100% 95% / 86% 80%,
+			curve to 55% 52% with 68% 50% / 62% 60%,
+			curve to 30% 30% with 46% 42% / 36% 40%,
+			curve to 22% 0% with 22% 20% / 18% 8%,
+			close
+		);
+	}
+
+	50% {
+		/* a small round (bulging) drop behind "Account" */
+		animation-timing-function: ease-in-out; /* charge slowly */
+		clip-path: shape(
+			from 70% 0%,
+			line to 100% 0%,
+			curve to 100% 22% with 100% 8% / 100% 15%,
+			curve to 90% 24% with 100% 28% / 95% 28%,
+			curve to 80% 17% with 86% 21% / 84% 15%,
+			curve to 73% 14% with 77% 19% / 75% 18%,
+			curve to 70% 0% with 69% 10% / 68% 4%,
+			close
+		);
+	}
+
+	88% {
+		/* charged: a smaller, tighter round drop, pulled in to the right behind "Account" */
+		animation-timing-function: cubic-bezier(0.4, 0, 1, 1); /* let go: speed up */
+		clip-path: shape(
+			from 79% 0%,
+			line to 100% 0%,
+			curve to 100% 17% with 100% 6% / 100% 12%,
+			curve to 94% 18% with 100% 21% / 97% 21%,
+			curve to 87% 13% with 91% 16% / 89% 12%,
+			curve to 82% 10% with 85% 14% / 83% 13%,
+			curve to 79% 0% with 80% 7% / 78% 3%,
+			close
+		);
+	}
+
+	94% {
+		/* shooting: the front bulges out again and leads the way to the left */
+		animation-timing-function: cubic-bezier(0, 0, 0.3, 1); /* soft landing */
+		clip-path: shape(
+			from 30% 0%,
+			line to 100% 0%,
+			curve to 100% 15% with 100% 5% / 100% 10%,
+			curve to 70% 15% with 90% 15% / 80% 15%,
+			curve to 40% 14% with 60% 15% / 50% 15%,
+			curve to 22% 9% with 32% 13% / 26% 12%,
+			curve to 30% 0% with 18% 5% / 22% 1%,
+			close
+		);
+	}
+
+	100% {
+		/* exactly the header bar */
+		clip-path: shape(
+			from 0% 0%,
+			line to 100% 0%,
+			curve to 100% 15% with 100% 5% / 100% 10%,
+			curve to 66% 15% with 88% 15% / 77% 15%,
+			curve to 33% 15% with 55% 15% / 44% 15%,
+			curve to 0% 15% with 22% 15% / 11% 15%,
+			curve to 0% 0% with 0% 10% / 0% 5%,
+			close
+		);
+	}
+}
+
+/* for browsers without shape(): a rounded rectangle that does the same journey */
+@keyframes login-blob-fallback {
+	0% {
+		animation-timing-function: cubic-bezier(0.5, 0, 1, 1);
+		clip-path: inset(0 0 0 0 round 0);
+	}
+
+	50% {
+		animation-timing-function: ease-in-out;
+		clip-path: inset(0 0 78% 68% round 0 0 0 11vh);
+	}
+
+	88% {
+		animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+		clip-path: inset(0 0 83% 80% round 0 0 0 8vh);
+	}
+
+	94% {
+		animation-timing-function: cubic-bezier(0, 0, 0.3, 1);
+		clip-path: inset(0 0 85% 25% round 0 0 0 7.5vh);
+	}
+
+	100% {
+		clip-path: inset(0 0 85% 0 round 0);
+	}
+}
+
+/* logo and nav: black while they are on white, white the moment the blob shoots over them */
+@keyframes header-text-to-white {
+	0%,
+	90% {
+		filter: invert(0);
+	}
+
+	97%,
+	100% {
+		filter: invert(1);
+	}
+}
+
+@keyframes login-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes login-fade-in {
+	from {
+		opacity: 0;
+	}
 }

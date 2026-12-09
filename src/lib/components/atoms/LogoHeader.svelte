@@ -14,7 +14,6 @@
 		color: var(--color-neutral-white);
 		/* black on a light header, white on a dark header */
 		color: contrast-color(var(--header-bg));
-		transition: color 0.2s ease;
 		text-decoration: none;
 
 		&:focus-visible {
