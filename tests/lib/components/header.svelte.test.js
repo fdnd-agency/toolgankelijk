@@ -5,53 +5,49 @@ import Header from '$lib/components/organisms/Header.svelte';
 const mockedPageState = vi.hoisted(() => ({ pathname: '/' }));
 
 vi.mock('$app/stores', () => ({
-	page: {
-		subscribe(run) {
-			run({ url: new URL(`http://localhost${mockedPageState.pathname}`) });
-			return () => {};
-		}
-	}
+    page: {
+        subscribe(run) {
+            run({ url: new URL(`http://localhost${mockedPageState.pathname}`) });
+            return () => {};
+        }
+    }
 }));
 
+const props = {
+    params: {},
+    partners: { websites: [] },
+    websites: { urls: [] },
+    principles: []
+};
+
 describe('/header.svelte', () => {
-	beforeEach(() => {
-		mockedPageState.pathname = '/';
-	});
+    beforeEach(() => {
+        mockedPageState.pathname = '/';
+    });
 
-	it('renders skip link and main navigation links', () => {
-		render(Header, {
-			props: {
-				params: {},
-				partners: { websites: [] },
-				websites: { urls: [] },
-				principles: []
-			}
-		});
+    it('renders skip link and main navigation links', () => {
+        render(Header, { props });
 
-		expect(screen.getByRole('link', { name: 'Jump directly to main content' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'Info' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'Account' })).toBeTruthy();
-	});
+        expect(screen.getByRole('link', { name: 'Ga direct naar de inhoud' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Audits' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Info' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Account' })).toBeTruthy();
+    });
 
-	it('sets active class on nav item based on current pathname', () => {
-		mockedPageState.pathname = '/info';
+    it('marks the nav item for the current pathname with aria-current', () => {
+        mockedPageState.pathname = '/info';
 
-		render(Header, {
-			props: {
-				params: {},
-				partners: { websites: [] },
-				websites: { urls: [] },
-				principles: []
-			}
-		});
+        render(Header, { props });
 
-		const homeLink = screen.getByRole('link', { name: 'Home' });
-		const infoLink = screen.getByRole('link', { name: 'Info' });
-		const accountLink = screen.getByRole('link', { name: 'Account' });
+        const homeLink = screen.getByRole('link', { name: 'Home' });
+        const auditsLink = screen.getByRole('link', { name: 'Audits' });
+        const infoLink = screen.getByRole('link', { name: 'Info' });
+        const accountLink = screen.getByRole('link', { name: 'Account' });
 
-		expect(homeLink.className.includes('active')).toBe(false);
-		expect(infoLink.className.includes('active')).toBe(true);
-		expect(accountLink.className.includes('active')).toBe(false);
-	});
+        expect(homeLink.getAttribute('aria-current')).toBeNull();
+        expect(auditsLink.getAttribute('aria-current')).toBeNull();
+        expect(infoLink.getAttribute('aria-current')).toBe('page');
+        expect(accountLink.getAttribute('aria-current')).toBeNull();
+    });
 });
