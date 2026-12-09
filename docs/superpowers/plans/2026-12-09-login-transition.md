@@ -302,3 +302,20 @@ git commit -m "[feature] animate login to home page with view transitions #405"
 git add src/lib/styles/login-transition.css
 git commit -m "[fix] tune login transition timing against design #405"
 ```
+
+---
+
+## As built (deviations from this plan)
+
+The tasks above are the plan as written. The animation was then tuned in the browser together with the product owner. The design document describes the result. Deviations, per task:
+
+- **Task 2:** the check icon has no `aria-hidden` of its own, so the overlay wraps it (later the whole overlay became `aria-hidden`). The spread takes 800 ms instead of 400 ms and got a blob shape (`@keyframes login-spread-blob`, `shape()`), scoped to `html:not(.login-transition)` so it does not affect the login → home transition.
+- **Task 3:** the `color` transition on the logo and nav links was removed again in Task 4. At the end of the transition it faded the links from black to white a second time.
+- **Task 4:**
+  - The overlay keeps `login-surface` (not `none`). Being its own layer lets it lie between the home page and the black logo/nav.
+  - The header no longer grows on its own (`header-grow`). It stays hidden, and the blob itself becomes the header shape.
+  - The shapes use `shape()` instead of `inset()` (which is kept as the fallback). The timeline is pull together (0–50%), charge (50–88%) and shoot (88–100%), over `--login-duration` (2000 ms).
+  - The easing is set per keyframe. One easing on the whole animation restarted at every keyframe and made the movement stop and go.
+  - The logo and nav turn white with `filter: invert(1)` when the blob reaches them. The Account icon has its own layer (`header-account-icon`), so the invert does not turn it black.
+  - "Ingelogd ✓" fades into "Account" in the last 200 ms, tied to `--login-duration`.
+- **Task 5:** checked by the product owner in the browser while tuning.
