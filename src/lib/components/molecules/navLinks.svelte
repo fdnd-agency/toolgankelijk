@@ -31,7 +31,7 @@
 		align-items: center;
 		gap: 0.2em;
 		padding: 0.2em 0;
-		font-size: clamp(1.1em, 2dvw, 1.4em);
+		font-size: clamp(1.1em, 2dvw, 1.3em);
 		color: var(--color-neutral-white);
 		text-decoration: none;
 		transition: scale 0.1s ease;
