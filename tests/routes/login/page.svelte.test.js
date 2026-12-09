@@ -93,6 +93,44 @@ describe('login page success state', () => {
 		await done;
 	});
 
+	it('marks the page with login-spread only while the button grows', async () => {
+		let classDuringSpread = null;
+		document.startViewTransition = vi.fn((update) => {
+			classDuringSpread = document.documentElement.classList.contains('login-spread');
+			const done = Promise.resolve(update());
+			return { finished: done, ready: done, updateCallbackDone: done };
+		});
+		const { container } = render(LoginPage, { props: { form: null } });
+
+		const done = submitWith(success);
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(document.startViewTransition).toHaveBeenCalledOnce();
+		expect(classDuringSpread).toBe(true);
+		expect(container.ownerDocument.querySelector('.login-success')).toBeTruthy();
+		// gone again once the button has grown, so later navigations are not affected
+		expect(document.documentElement.classList.contains('login-spread')).toBe(false);
+
+		await vi.advanceTimersByTimeAsync(500);
+		await done;
+		delete document.startViewTransition;
+	});
+
+	it('never marks the page with login-spread with reduced motion', async () => {
+		setReducedMotion(true);
+		document.startViewTransition = vi.fn();
+		render(LoginPage, { props: { form: null } });
+
+		const done = submitWith(success);
+		await tick();
+		expect(document.documentElement.classList.contains('login-spread')).toBe(false);
+
+		await vi.advanceTimersByTimeAsync(500);
+		await done;
+		expect(document.startViewTransition).not.toHaveBeenCalled();
+		delete document.startViewTransition;
+	});
+
 	it('keeps the button as it was when login fails', async () => {
 		const { container } = render(LoginPage, { props: { form: null } });
 		const update = vi.fn();

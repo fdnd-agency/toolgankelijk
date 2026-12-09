@@ -3,7 +3,8 @@ import {
 	isLoginSuccess,
 	isLoginTransition,
 	LOGIN_SUCCESS_HOLD_MS,
-	LOGIN_TRANSITION_CLASS
+	LOGIN_TRANSITION_CLASS,
+	LOGIN_SPREAD_CLASS
 } from '$lib/utils/loginTransition.js';
 
 // builds a fake SvelteKit navigation object with only the parts we use
@@ -47,4 +48,5 @@ describe('isLoginTransition', () => {
 it('exports the agreed constants', () => {
 	expect(LOGIN_SUCCESS_HOLD_MS).toBe(500);
 	expect(LOGIN_TRANSITION_CLASS).toBe('login-transition');
+	expect(LOGIN_SPREAD_CLASS).toBe('login-spread');
 });

@@ -4,34 +4,35 @@
  */
 
 /* ---------- 1. Spread: the login button grows into the success screen (login page) ---------- */
+/* Only while <html> has .login-spread (set by spreadButton() in login/+page.svelte),
+   so other navigations from or to /login keep the default crossfade. */
 
 /* the pink surface (button → full screen) and the text (button → centre) move together */
-::view-transition-group(login-surface),
-::view-transition-group(login-status) {
+html.login-spread::view-transition-group(login-surface),
+html.login-spread::view-transition-group(login-status) {
 	animation-duration: 800ms;
 	animation-timing-function: ease-out;
 }
 
 /* stretch the pink snapshots to the box while it grows, instead of keeping the button's aspect ratio */
-::view-transition-old(login-surface),
-::view-transition-new(login-surface) {
+html.login-spread::view-transition-old(login-surface),
+html.login-spread::view-transition-new(login-surface) {
 	height: 100%;
 }
 
 /*
  * Make the spread lively: while the box grows from the button to the full screen, the pink wobbles
  * as a blob. The shape is in percentages of the growing box, so the wobble grows along with it.
- * Only for the spread: during the login → home transition (.login-transition) these must not apply.
  * Both snapshots are plain pink (the text is its own layer), so the new one alone is enough.
  */
 @media (prefers-reduced-motion: no-preference) {
 	@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
-		html:not(.login-transition)::view-transition-old(login-surface) {
+		html.login-spread::view-transition-old(login-surface) {
 			animation: none;
 			opacity: 0;
 		}
 
-		html:not(.login-transition)::view-transition-new(login-surface) {
+		html.login-spread::view-transition-new(login-surface) {
 			animation: login-spread-blob 800ms both;
 		}
 	}

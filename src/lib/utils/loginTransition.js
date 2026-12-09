@@ -1,6 +1,9 @@
 // class on <html> while the login → home page view transition runs
 export const LOGIN_TRANSITION_CLASS = 'login-transition';
 
+// class on <html> while the login button grows into the success screen (login page only)
+export const LOGIN_SPREAD_CLASS = 'login-spread';
+
 // how long the "Ingelogd" screen stays visible before navigating
 export const LOGIN_SUCCESS_HOLD_MS = 500;
 

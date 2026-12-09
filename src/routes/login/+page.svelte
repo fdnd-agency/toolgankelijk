@@ -5,7 +5,11 @@
 	import Icon from '$lib/components/atoms/icon.svelte';
 	import LoginSuccess from '$lib/components/molecules/LoginSuccess.svelte';
 	import { delay } from '$lib/utils/delay.js';
-	import { isLoginSuccess, LOGIN_SUCCESS_HOLD_MS } from '$lib/utils/loginTransition.js';
+	import {
+		isLoginSuccess,
+		LOGIN_SUCCESS_HOLD_MS,
+		LOGIN_SPREAD_CLASS
+	} from '$lib/utils/loginTransition.js';
 
 	let { form } = $props();
 
@@ -22,12 +26,24 @@
 			return;
 		}
 
+		// the button only gets its view-transition names (and the spread CSS applies) while this class
+		// is on <html>, so other navigations and the reduced-motion login are not affected
+		const root = document.documentElement;
+		root.classList.add(LOGIN_SPREAD_CLASS);
+
 		const transition = document.startViewTransition(async () => {
 			showOverlay = true;
 			// wait until Svelte has put the overlay in the DOM, so the browser can take the "new" snapshot
 			await tick();
 		});
-		await transition.finished;
+
+		try {
+			await transition.finished;
+		} catch {
+			// the animation failed or was skipped: the overlay is there anyway, so carry on logging in
+		} finally {
+			root.classList.remove(LOGIN_SPREAD_CLASS);
+		}
 	}
 
 	function handleLogin() {
@@ -121,12 +137,13 @@
 
 <style>
 	/* names for the spread: the button (and its text) grows into the success screen.
-	   Only while the success screen is not shown, because a name may exist only once. */
-	form:not(.has-overlay) :global(.navbutton) {
+	   Only during the spread (html.login-spread), and only while the success screen is not shown,
+	   because a name may exist only once. */
+	:global(html.login-spread) form:not(.has-overlay) :global(.navbutton) {
 		view-transition-name: login-surface;
 	}
 
-	form:not(.has-overlay) :global(.navbutton .text) {
+	:global(html.login-spread) form:not(.has-overlay) :global(.navbutton .text) {
 		view-transition-name: login-status;
 	}
 
