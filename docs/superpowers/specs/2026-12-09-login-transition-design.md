@@ -9,11 +9,12 @@ After a successful login the user should clearly see that logging in worked, and
 
 ## Goals
 
-- A full-screen primary-colour screen with "Ingelogd ✓" appears right after the existing login form succeeds.
+- Right after the existing login form succeeds, the "Log in" button's text changes to "Ingelogd ✓". The button's pink background then spreads over the whole page while the text moves to the centre (Figma frame 1).
 - The text moves to the "Account" link in the header while, at the same time, the pink surface shrinks towards the top-right corner (large rounded bottom-left corner), revealing the home page.
 - The remaining pink shape grows to the left into the full header bar.
 - At the end the header reads "Account" again, immediately.
-- Short: about 1.5 s in total.
+- Short: about 2 s in total (0.4 s spread, 0.5 s hold, about 1 s to the home page).
+- With `prefers-reduced-motion: reduce`, only the button text changes to "Ingelogd ✓". There is no spread, and a short fade leads to the home page.
 
 ## Non-goals
 
@@ -38,7 +39,15 @@ After a successful login the user should clearly see that logging in worked, and
 
 ## Design
 
-1. **Success screen (login page).** `use:enhance` gets a callback. When the result is a redirect to `/`, the page shows a fixed, full-screen pink overlay with "Ingelogd ✓" (`role="status"`, so it is announced), waits about 500 ms, then navigates to `/` with `goto`. Any other result (an error, or a redirect to `/verify-email`) behaves exactly as today.
+1. **Success on the login page.** `use:enhance` gets a callback. Any result other than a redirect to `/` (an error, or a redirect to `/verify-email`) behaves exactly as today. On a redirect to `/`:
+   - **Button text.** The submit button's text changes from "Log in" to "Ingelogd ✓", and its `aria-label` changes from "Inloggen" to "Ingelogd", so the accessible name matches the visible text. A `role="status"` element says "Ingelogd", so screen readers announce it (a changed button label is not announced by itself).
+   - **Spread (no reduced motion, View Transitions supported).** A same-page view transition, about 0.4 s, adds the full-screen pink overlay (`LoginSuccess.svelte`, the existing component) with "Ingelogd ✓" centred. Shared names make the browser morph them:
+     - button ↔ overlay: `view-transition-name: login-surface`. The button grows into the whole page.
+     - button text ↔ overlay text: `view-transition-name: login-status`. The text moves from the button to the centre.
+     A name may exist only once on the page during a transition. The button therefore carries these names only while the overlay is not shown. A state class on the form removes them in the same update that adds the overlay.
+   - **Hold.** The full pink screen stays for 500 ms, then `applyAction(result)` follows the redirect to `/`. That starts the transition in step 2. The overlay text keeps the name `login-status`, so in step 2 it moves on to "Account".
+   - **Reduced motion.** Only the button text and label change. No overlay is shown. After 500 ms the redirect follows, with the short fade from step 6.
+   - **No View Transitions support.** The overlay appears at once, without the spread. After 500 ms the redirect follows.
 2. **Only this transition is special.** In the layout's `onNavigate`, when going from `/login` to `/`, a class (for example `login-transition`) is set on `<html>` and removed when the transition finishes. All CSS for this animation is scoped to that class, so other navigations keep the default crossfade.
 3. **Header colours with `contrast-color()`.** The header keeps using the existing `Header.svelte` on every page; no second header is added. `Header.svelte` gets a custom property `--header-bg` (default `var(--color-primary)`) and uses it as its background. `LogoHeader.svelte` and `NavLinks.svelte` set their text colour from it:
    ```css
@@ -55,16 +64,16 @@ After a successful login the user should clearly see that logging in worked, and
    - `::view-transition-old(root)` (the pink login page): `clip-path: inset(... round ...)` shrinks from full screen to a rounded shape in the top-right corner. It runs at the same time as the text move, from 0 to about 0.6 s.
    - `::view-transition-new(site-header)`: `clip-path` grows from a small rounded patch on the right to the full header width, with the bottom-left radius going to 0. It runs from about 0.5 s to 1 s.
    - When the transition ends and the class is removed, the logo and nav go back to `contrast-color(pink)` = white. A short `color` transition (about 0.2 s) stops this from being a hard jump.
-6. **Reduced motion.** With `prefers-reduced-motion: reduce`, the clip-path and move animations are replaced by a short crossfade (about 200 ms). The success screen and its announcement stay.
-7. **No support.** Without `document.startViewTransition`, the success screen still shows briefly and then the home page loads normally. Without `contrast-color()`, the fallback keeps the header white on pink, as it is today.
+6. **Reduced motion.** With `prefers-reduced-motion: reduce`, there is no spread (step 1). The clip-path and move animations are replaced by a short crossfade (about 200 ms) from the login page, whose button reads "Ingelogd ✓", to the home page. The announcement stays.
+7. **No support.** Without `document.startViewTransition`, the pink screen shows briefly without the spread, and then the home page loads normally. Without `contrast-color()`, the fallback keeps the header white on pink, as it is today.
 
 ## Calls I made (check these)
 
-- The success screen stays for about 500 ms and the whole sequence takes about 1.5 s.
+- The spread takes about 0.4 s, the full pink screen stays for 500 ms, and the whole sequence takes about 2 s.
 - On narrow screens, where there is no "Account" link, the text fades out instead of moving. The pink surface still shrinks into the header.
 - A class on `<html>` is used instead of view-transition *types*, because the class works in every browser that supports View Transitions and is easier to follow.
 
 ## Left to the builder
 
 - Exact `clip-path` values and easing, tuned against the Figma frames.
-- Where the overlay markup lives (inside `login/+page.svelte` or as a small component).
+- Easing of the spread, and whether the button's rounded corners animate to square.

@@ -13,10 +13,12 @@
 ## Global Constraints
 
 - Only a login whose result is a redirect to exactly `/` gets the overlay and animation. A redirect to `/verify-email` or a failed login behaves exactly as today.
-- Success overlay text: `Ingelogd`, followed by the existing `check` icon (decorative, `aria-hidden`). The overlay has `role="status"`.
-- Overlay hold time: `500` ms. Whole animation: about 1.5 s.
+- Success text, on the button and on the overlay: `Ingelogd`, followed by the existing `check` icon (decorative, `aria-hidden`). The overlay has `role="status"`.
+- On success the submit button's `aria-label` changes from `Inloggen` to `Ingelogd`.
+- Spread (button → full screen): about 400 ms. Hold time after the spread: `500` ms. Whole animation: about 2 s.
 - Transition class on `<html>`: `login-transition`.
-- View transition names: `login-status`, `site-header`, `header-logo`, `header-nav`.
+- View transition names: `login-surface`, `login-status`, `site-header`, `header-logo`, `header-nav`. Each name may be on only one element at a time.
+- Reduced motion on the login page: only the button text and label change. No overlay and no spread.
 - Header custom property: `--header-bg`, default `var(--color-primary)`. Text colour rule (fallback first):
   `color: var(--color-neutral-white); color: contrast-color(var(--header-bg));`
 - `Header.svelte` stays the only header. No new header markup.
@@ -30,7 +32,8 @@
 - **Wrong password:** the error message still shows and no overlay appears. Covered by `isLoginSuccess` tests (Task 1).
 - **Any other navigation** (for example `/info` → `/`, or `/login` → `/register`): no special class, default crossfade. Covered by `isLoginTransition` tests (Task 1).
 - **Narrow screen** (nav hidden below a header width of 700px): "Ingelogd" fades out instead of flying to a missing target, with no layout jump. Manual check in Task 5.
-- **Double submit while the overlay is showing:** the overlay covers the form (`position: fixed; inset: 0`), so it cannot be clicked a second time. Manual check in Task 5.
+- **Double submit after success:** with the overlay, the form is covered (`position: fixed; inset: 0`). With reduced motion there is no overlay, so the button is disabled once `loggedIn` is true. Covered by a test in Task 2.
+- **Duplicate view-transition names during the spread:** if the button keeps `login-surface` or `login-status` while the overlay has them, the browser skips the animation. Manual check in Task 5 (DevTools console shows an "Unexpected duplicate view-transition-name" error).
 
 ---
 
@@ -40,9 +43,9 @@
 |---|---|
 | `src/lib/utils/loginTransition.js` (create) | Pure helpers and constants: when to show the overlay, when to animate |
 | `src/lib/components/molecules/LoginSuccess.svelte` (create) | The pink full-screen "Ingelogd ✓" overlay |
-| `src/routes/login/+page.svelte` (modify) | `enhance` callback: overlay → wait → apply redirect |
+| `src/routes/login/+page.svelte` (modify) | `enhance` callback: button text + label → spread into overlay → wait → apply redirect |
 | `src/lib/components/organisms/Header.svelte`, `atoms/LogoHeader.svelte`, `molecules/NavLinks.svelte` (modify) | `--header-bg` and `contrast-color()`; a hook class on the Account label |
-| `src/lib/styles/login-transition.css` (create) | All `::view-transition-*` rules and keyframes, scoped to `html.login-transition` |
+| `src/lib/styles/login-transition.css` (create) | All `::view-transition-*` rules and keyframes: the spread (Task 2) and the login → home rules scoped to `html.login-transition` (Task 4) |
 | `src/routes/+layout.svelte` (modify) | Set and remove the class in `onNavigate`; import the stylesheet |
 
 ---
@@ -115,16 +118,21 @@ git commit -m "[feature] add login transition helpers #405"
 
 ---
 
-### Task 2: Success overlay on the login page
+### Task 2: Success state on the login page (button text, spread, overlay)
 
 **Files:**
 - Create: `src/lib/components/molecules/LoginSuccess.svelte`
-- Modify: `src/routes/login/+page.svelte` (the `<form … use:enhance>` line and the script)
-- Test: `tests/lib/components/loginSuccess.svelte.test.js`
+- Create: `src/lib/styles/login-transition.css` (only the spread section here; Task 4 adds the rest)
+- Modify: `src/routes/login/+page.svelte` (script, form, submit button, styles)
+- Modify: `src/routes/+layout.svelte` (import the stylesheet)
+- Test: `tests/lib/components/loginSuccess.svelte.test.js`, `tests/routes/login/page.svelte.test.js`
 
 **Interfaces:**
 - Consumes: `isLoginSuccess`, `LOGIN_SUCCESS_HOLD_MS` (Task 1); `delay(ms)` from `src/lib/utils/delay.js`; `Icon` (`$lib/components/atoms/icon.svelte`, `iconName="check"`).
-- Produces: the element `.login-success` (fixed, full screen, `background: var(--color-primary)`), containing `.login-success__text` with the text "Ingelogd". Task 4 gives `.login-success__text` the name `login-status`.
+- Produces:
+  - the element `.login-success` (fixed, full screen, `background: var(--color-primary)`), containing `.login-success__text` with the text "Ingelogd". The overlay has the names `login-surface` (itself) and `login-status` (`.login-success__text`) **at all times**. Task 4 relies on `login-status` still being on `.login-success__text` when the page navigates.
+  - the submit button has the names `login-surface` (button) and `login-status` (its `.text` span) **only while `.login-success` is not rendered**.
+  - `src/lib/styles/login-transition.css`, imported once in `src/routes/+layout.svelte`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -153,22 +161,43 @@ Expected: FAIL, component not found.
 Run: `npx vitest run tests/lib/components/loginSuccess.svelte.test.js`
 Expected: PASS.
 
-- [ ] **Step 5: Wire it into `login/+page.svelte`.** Add `let loggedIn = $state(false)`. Replace `use:enhance` with `use:enhance={() => async ({ result, update }) => { … }}`:
-  - if `isLoginSuccess(result)`: set `loggedIn = true`, `await delay(LOGIN_SUCCESS_HOLD_MS)`, then `await applyAction(result)` (from `$app/forms`)
-  - otherwise: `await update()`
+- [ ] **Step 5: Move the announcement to the login page.** With reduced motion there is no overlay, so the overlay cannot be the one that announces. Change `LoginSuccess.svelte` to `aria-hidden="true"` with no `role`; it is purely visual now. Update its test to assert `aria-hidden="true"` on `.login-success`, the text "Ingelogd", and `.login-success__text`. Run it and check that it fails before the change and passes after it.
 
-  Render `{#if loggedIn}<LoginSuccess />{/if}` after the `<section>`.
+- [ ] **Step 6: Write the failing login page tests** in `tests/routes/login/page.svelte.test.js`. Mock `$app/forms` so that `enhance` stores its submit function (`enhance: (node, submit) => { captured = submit }`), and so that `applyAction` is `vi.fn()`. Stub `window.matchMedia` per test. Use `vi.useFakeTimers()`. Run the callback as `await captured()({ result, update })` (advance timers by 500 ms before awaiting).
+  - `shows Ingelogd on the button after a successful login`: result `{ type: 'redirect', location: '/' }` → the button's `aria-label` is `Ingelogd`, its text contains `Ingelogd`, `getByRole('status').textContent` is `Ingelogd`.
+  - `follows the redirect after 500 ms`: `applyAction` was not called before 500 ms and was called once with the result after 500 ms.
+  - `shows the overlay without reduced motion`: `matchMedia` → `matches: false` → `.login-success` exists.
+  - `shows no overlay with reduced motion`: `matchMedia` → `matches: true` → `.login-success` is null, and the button is `disabled`.
+  - `keeps the button as it was when login fails`: result `{ type: 'failure', status: 400, data: { message: 'x' } }` → `update` called once, `applyAction` not called, `aria-label` still `Inloggen`, no `.login-success`.
 
-- [ ] **Step 6: Run the whole test suite**
+  Run: `npx vitest run tests/routes/login/page.svelte.test.js`
+  Expected: FAIL. The button label tests and the reduced motion test fail, because the current page always shows the overlay and never changes the button.
 
+- [ ] **Step 7: Implement in `login/+page.svelte`.**
+  - Keep `let loggedIn = $state(false)` (button text and label) and add `let showOverlay = $state(false)`.
+  - On a success result: set `loggedIn = true`. If `matchMedia('(prefers-reduced-motion: reduce)').matches` is false: when `document.startViewTransition` exists, run `document.startViewTransition(async () => { showOverlay = true; await tick(); })` and `await` its `.finished`; otherwise set `showOverlay = true`. Then `await delay(LOGIN_SUCCESS_HOLD_MS)` and `await applyAction(result)`. Any other result: `await update()`.
+  - Button: `aria={loggedIn ? 'Ingelogd' : 'Inloggen'}`, `disabled={loggedIn}`. Its children are `Log in`, or `Ingelogd` plus `<span aria-hidden="true"><Icon showIcon iconName="check" /></span>`.
+  - Add a visually hidden `<p role="status">{loggedIn ? 'Ingelogd' : ''}</p>` that is always rendered, so screen readers pick up the change. Use the same `.visually-hidden` CSS as `SelectField.svelte`.
+  - Render `{#if showOverlay}<LoginSuccess />{/if}`.
+  - Names on the button (scoped CSS in the page): `form:not(.has-overlay) :global(.navbutton) { view-transition-name: login-surface }` and `form:not(.has-overlay) :global(.navbutton .text) { view-transition-name: login-status }`, with `class:has-overlay={showOverlay}` on the `<form>`.
+  - In `LoginSuccess.svelte`: `.login-success { view-transition-name: login-surface }` and `.login-success__text { view-transition-name: login-status }`.
+
+- [ ] **Step 8: Create `src/lib/styles/login-transition.css` with the spread and import it in `+layout.svelte`.** `::view-transition-group(login-surface)` and `::view-transition-group(login-status)`: `animation-duration: 400ms`, `ease-out`. `::view-transition-old(login-surface)` and `::view-transition-new(login-surface)`: `height: 100%` so the pink stretches instead of keeping its aspect ratio. Inside `@media (prefers-reduced-motion: reduce)` nothing is needed, because there is no spread then.
+
+- [ ] **Step 9: Run the login tests and the whole suite**
+
+Run: `npx vitest run tests/routes/login/page.svelte.test.js tests/lib/components/loginSuccess.svelte.test.js`
+Expected: all PASS.
 Run: `npm test`
 Expected: all PASS. The existing `tests/routes/login/page.server.test.js` is unaffected.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 10: Check in the browser.** Run `npm run dev` and log in. Expected: the button reads "Ingelogd ✓", the pink grows from the button to the whole page, and the text moves to the centre. With reduced motion turned on in the OS: only the button changes. The DevTools console shows no view-transition-name errors.
+
+- [ ] **Step 11: Commit**
 
 ```bash
-git add src/lib/components/molecules/LoginSuccess.svelte src/routes/login/+page.svelte tests/lib/components/loginSuccess.svelte.test.js
-git commit -m "[feature] show login success overlay before redirect #405"
+git add src/lib/components/molecules/LoginSuccess.svelte src/lib/styles/login-transition.css src/routes/login/+page.svelte src/routes/+layout.svelte tests/lib/components/loginSuccess.svelte.test.js tests/routes/login/page.svelte.test.js
+git commit -m "[feature] grow login button into success screen #405"
 ```
 
 ---
@@ -226,16 +255,16 @@ git commit -m "[feature] header text colour via contrast-color #405"
 ### Task 4: View transition (class, names, keyframes)
 
 **Files:**
-- Create: `src/lib/styles/login-transition.css`
+- Modify: `src/lib/styles/login-transition.css` (created in Task 2)
 - Modify: `src/routes/+layout.svelte:35-44` (`onNavigate`) and its imports
 
 **Interfaces:**
 - Consumes: `isLoginTransition`, `LOGIN_TRANSITION_CLASS` (Task 1); `.login-success`, `.login-success__text` (Task 2); `.nav-account-label`, `--header-bg` (Task 3).
 
-- [ ] **Step 1: Update `onNavigate`.** When `isLoginTransition(navigation)` is true, add `LOGIN_TRANSITION_CLASS` to `document.documentElement` **before** `startViewTransition`, keep the returned transition object, and remove the class in `transition.finished.finally(…)`. If `startViewTransition` is missing, do nothing (as today). Import `'$lib/styles/login-transition.css'` in the layout script.
+- [ ] **Step 1: Update `onNavigate`.** When `isLoginTransition(navigation)` is true, add `LOGIN_TRANSITION_CLASS` to `document.documentElement` **before** `startViewTransition`, keep the returned transition object, and remove the class in `transition.finished.finally(…)`. If `startViewTransition` is missing, do nothing (as today). The stylesheet is already imported (Task 2).
 
-- [ ] **Step 2: Write `login-transition.css`.** Every rule is prefixed with `html.login-transition`.
-  - **Names, old page:** `.login-success__text { view-transition-name: login-status }`. The login page's header gets **no** name. Scope it with `:has(.login-success)` or similar, so the header is only part of the pink root snapshot.
+- [ ] **Step 2: Add the login → home rules to `login-transition.css`.** Keep the spread section from Task 2. Every new rule is prefixed with `html.login-transition`.
+  - **Names, old page:** `.login-success__text` already has `login-status` (Task 2). Set `.login-success { view-transition-name: none }`, so the pink overlay is part of the root snapshot that shrinks, not a separate `login-surface` layer. The login page's header gets **no** name. Scope it with `:has(.login-success)` or similar, so the header is only part of the pink root snapshot.
   - **Names, new page:** `header` → `site-header`; `.logo-header` → `header-logo`; `header nav` → `header-nav`; `.nav-account-label` → `login-status`. These apply only once `.login-success` is gone (the new DOM), for example `html.login-transition:not(:has(.login-success)) header`.
   - **Black-on-white snapshots:** `.logo-header, header nav { --header-bg: white }` inside the same new-page scope. Do not set it on `header`.
   - **`::view-transition-old(root)`:** keyframes `login-shrink`, 0–600 ms, `ease-in-out`, `clip-path: inset(0 0 0 0 round 0)` → a rounded patch in the top-right corner around the Account link, for example `inset(0 0 calc(100% - 15vh) 70% round 0 0 0 7.5vh)`. Tune against Figma frames 4–6. `::view-transition-new(root)` is shown straight away (`animation: none`).
