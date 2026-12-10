@@ -73,10 +73,53 @@
 		sleepers = Array.from({ length: count }, (_, i) => i * gap);
 
 		await tick(); // wait until svelte rendered the sleepers
+		gsap.set(rails, { clipPath: 'inset(0% 100% 0% 0%)' });
+		gsap.set(track.querySelectorAll('.sleeper'), {
+			scaleY: 0,
+			opacity: 0,
+			rotation: () => gsap.utils.random(-12, 12)
+		});
 	}
 
 	/** The actual GSAP choreography. */
 	function play(viewTransition) {
+		const sleeperEls = gsap.utils.toArray(track.querySelectorAll('.sleeper'));
+		const removed = new Set();
+		const tailGap = size * 0.6; // how far behind the train the track is broken down
+		// 1. lay the track from bottom-left to top-right
+		tl.to(rails, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power1.inOut' }, 0.1).to(
+			sleeperEls,
+			{
+				scaleY: 1,
+				opacity: 1,
+				rotation: 0,
+				duration: 0.35,
+				ease: 'back.out(2.2)',
+				stagger: { amount: 0.6, from: 'start' }
+			},
+			0
+		);
+					// everything behind the tail of the train (minus a small gap) gets removed
+					const cut = gsap.utils.clamp(0, trackLength, x - tailGap);
+					// nothing to break down yet (also skips GSAP's immediate render of the start values,
+					// which would otherwise overwrite the "laying" animation of the rails)
+					if (cut <= 0) return;
+					gsap.set(rails, { clipPath: `inset(0% 0% 0% ${(cut / trackLength) * 100}%)` });
+
+					sleeperEls.forEach((el, i) => {
+						if (removed.has(i) || sleepers[i] > cut) return;
+						removed.add(i);
+						gsap.to(el, {
+							scaleY: 0,
+							opacity: 0,
+							y: gsap.utils.random(-size * 0.15, size * 0.15),
+							rotation: gsap.utils.random(-25, 25),
+							duration: 0.4,
+							ease: 'power2.in'
+						});
+					});
+		// make sure the last pieces are gone before the transition ends
+		tl.to({}, { duration: 0.4 });
 	}
 	/** Put everything back in its resting state. */
 	function cleanup() {
@@ -84,6 +127,7 @@
 		root.classList.remove('train-transition');
 		root.style.removeProperty('--train-reveal');
 		if (!overlay) return;
+		gsap.killTweensOf([train, trainBody, rails, ...track.querySelectorAll('.sleeper')]);
 		overlay.classList.remove('is-running');
 		gsap.set(overlay, { autoAlpha: 0 });
 	}
