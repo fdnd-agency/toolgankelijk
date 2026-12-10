@@ -21,23 +21,23 @@
 
 	// typeconfig is a variable given with onclick function of the button
 	const typeConfig = {
-		addPartner: {
+		addAudit: {
 			title: 'Partner toevoegen',
-			action: '/api/addPartner',
+			action: '/api/addAudit',
 			tip: 'Voeg een bestaande website toe.',
 			btn: 'Toevoegen',
 			type: 0
 		},
-		editPartner: {
+		editAudit: {
 			title: 'Partner bewerken',
-			action: '/api/editPartner',
+			action: '/api/editAudit',
 			tip: null,
 			btn: 'Bewerken',
 			type: 0
 		},
-		deletePartner: {
+		deleteAudit: {
 			title: 'Partner verwijderen',
-			action: '/api/deletePartner',
+			action: '/api/deleteAudit',
 			tip: 'Deze partner wordt permanent verwijderd.',
 			btn: 'Verwijderen',
 			type: 0
@@ -69,11 +69,11 @@
 	const config = $derived(typeConfig[isType] || {});
 
 	const showTextFields = $derived(
-		['addUrl', 'addPartner', 'editUrl', 'editPartner'].includes(isType)
+		['addUrl', 'addAudit', 'editUrl', 'editAudit'].includes(isType)
 	);
 
-	const isEdit = $derived(isType === 'editUrl' || isType === 'editPartner');
-	const isDelete = $derived(isType === 'deleteUrl' || isType === 'deletePartner');
+	const isEdit = $derived(isType === 'editUrl' || isType === 'editAudit');
+	const isDelete = $derived(isType === 'deleteUrl' || isType === 'deleteAudit');
 
 	export function open() {
 		dialog?.showModal();

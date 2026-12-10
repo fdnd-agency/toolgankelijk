@@ -18,7 +18,7 @@
 
 	// overview
 	let overview = $derived(data.websites?.website);
-	let partners = $derived(data.partnersData || []);
+	let partners = $derived(data.auditsData || []);
 	let principles = $derived(data.websites?.principles || []);
 	let currentUrls = $derived(overview?.urls ?? []);
 

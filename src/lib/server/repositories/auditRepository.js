@@ -5,17 +5,17 @@
  */
 import { BaseDirectusRepository } from '$lib/server/repositories/baseRepository';
 import { error } from '@sveltejs/kit';
-import getQueryPartner, {
+import getQueryAudits, {
 	getQueryWebsite,
-	getQueryUrlsByPartnerId,
-	getQueryAddPartner,
-	getQueryUpdatePartner,
-	getQueryDeletePartner
-} from '../queries/partner.js';
+	getQueryUrlsByAuditId,
+	getQueryAddAudit,
+	getQueryUpdateAudit,
+	getQueryDeleteAudit
+} from '../queries/audit.js';
 
-/** @typedef {import('$lib/types').PartnerWebsite} PartnerWebsite */
+/** @typedef {import('$lib/types').AuditWebsite} AuditWebsite */
 /** @typedef {import('$lib/types').WebsiteUrl} WebsiteUrl */
-/** @typedef {import('$lib/types').PartnerOverviewData} PartnerOverviewData */
+/** @typedef {import('$lib/types').AuditOverviewData} AuditOverviewData */
 /** @typedef {import('$lib/types').WebsiteDetails} WebsiteDetails */
 
 /**
@@ -23,7 +23,7 @@ import getQueryPartner, {
  *
  * @extends {BaseDirectusRepository}
  */
-export class PartnerRepository extends BaseDirectusRepository {
+export class AuditRepository extends BaseDirectusRepository {
 	// Helper functions
 
 	/**
@@ -46,7 +46,7 @@ export class PartnerRepository extends BaseDirectusRepository {
 	 * @param {unknown} guideline
 	 * @returns {import('$lib/types').Guideline}
 	 */
-	#mapPartnerOverviewGuideline(guideline) {
+	#mapAuditOverviewGuideline(guideline) {
 		const g = /** @type {Record<string, unknown>} */ (guideline);
 		const guidelineNode = this.unwrapRelation(guideline, 'toolgankelijk_guideline_id') ?? {};
 		const relation = /** @type {Record<string, unknown>} */ (guidelineNode).successcriteria;
@@ -66,7 +66,7 @@ export class PartnerRepository extends BaseDirectusRepository {
 	 * @param {unknown} principlesRaw
 	 * @returns {import('$lib/types').Principle[]}
 	 */
-	#normalizePartnerPrinciples(principlesRaw) {
+	#normalizeAuditPrinciples(principlesRaw) {
 		const list = Array.isArray(principlesRaw) ? principlesRaw : [];
 		return list.map((principle) => {
 			const p = /** @type {Record<string, unknown>} */ (principle);
@@ -75,7 +75,7 @@ export class PartnerRepository extends BaseDirectusRepository {
 				id: /** @type {string} */ (p.id),
 				slug: /** @type {string} */ (p.slug ?? ''),
 				title: /** @type {string} */ (p.title ?? ''),
-				guidelines: guidelines.map((row) => this.#mapPartnerOverviewGuideline(row))
+				guidelines: guidelines.map((row) => this.#mapAuditOverviewGuideline(row))
 			};
 		});
 	}
@@ -98,13 +98,13 @@ export class PartnerRepository extends BaseDirectusRepository {
 	 * Paginated website list for the overview, sorted on title, plus principles (for filters) and total count.
 	 *
 	 * @param {{ limit?: number; offset?: number; order?: string }} [options]
-	 * @returns {Promise<PartnerOverviewData>}
+	 * @returns {Promise<AuditOverviewData>}
 	 */
-	async listPartners({ limit = 20, offset = 0, order = 'a-z' } = {}) {
+	async listAudits({ limit = 20, offset = 0, order = 'a-z' } = {}) {
 		try {
-			const query = getQueryPartner(limit, offset, this.#toDirectusSort('title', order));
+			const query = getQueryAudits(limit, offset, this.#toDirectusSort('title', order));
 			const raw = await this.client.query(query);
-			const principles = this.#normalizePartnerPrinciples(raw.toolgankelijk_principle ?? []);
+			const principles = this.#normalizeAuditPrinciples(raw.toolgankelijk_principle ?? []);
 
 			return {
 				websites: raw.toolgankelijk_website ?? [],
@@ -112,7 +112,7 @@ export class PartnerRepository extends BaseDirectusRepository {
 				principles
 			};
 		} catch (error) {
-			throw this.logAndWrapError(error, this.listPartners.name);
+			throw this.logAndWrapError(error, this.listAudits.name);
 		}
 	}
 
@@ -129,7 +129,7 @@ export class PartnerRepository extends BaseDirectusRepository {
 			const raw = await this.client.query(query);
 
 			const websiteNode = raw.toolgankelijk_website?.[0] ?? null;
-			const principles = this.#normalizePartnerPrinciples(raw.toolgankelijk_principle ?? []);
+			const principles = this.#normalizeAuditPrinciples(raw.toolgankelijk_principle ?? []);
 
 			return {
 				website: websiteNode,
@@ -146,11 +146,11 @@ export class PartnerRepository extends BaseDirectusRepository {
 	 * Create a partner website row.
 	 *
 	 * @param {{ name: string; url: string; slug: string; totalUrls?: number }} input
-	 * @returns {Promise<PartnerWebsite|null>}
+	 * @returns {Promise<AuditWebsite|null>}
 	 */
-	async createPartner({ name, url, slug }) {
+	async createAudit({ name, url, slug }) {
 		try {
-			const query = getQueryAddPartner(name, url, slug);
+			const query = getQueryAddAudit(name, url, slug);
 			const raw = await this.client.query(query);
 			const row = raw.create_toolgankelijk_website_item ?? null;
 			if (!row) throw new Error(`Kon partner '${name}' niet aanmaken.`);
@@ -161,7 +161,7 @@ export class PartnerRepository extends BaseDirectusRepository {
 				slug: row.slug
 			};
 		} catch (error) {
-			throw this.logAndWrapError(error, this.createPartner.name);
+			throw this.logAndWrapError(error, this.createAudit.name);
 		}
 	}
 
@@ -169,11 +169,11 @@ export class PartnerRepository extends BaseDirectusRepository {
 	 * Update title, homepage URL, and slug by id.
 	 *
 	 * @param {{ id: string; name: string; url: string; slug: string }} input
-	 * @returns {Promise<PartnerWebsite|null>}
+	 * @returns {Promise<AuditWebsite|null>}
 	 */
-	async updatePartnerById({ id, name, url, slug }) {
+	async updateAuditById({ id, name, url, slug }) {
 		try {
-			const query = getQueryUpdatePartner(name, slug, url, id);
+			const query = getQueryUpdateAudit(name, slug, url, id);
 			const raw = await this.client.query(query);
 			const row = raw.update_toolgankelijk_website_item ?? null;
 			if (!row) throw new Error(`Kon partner met ID '${id}' niet bijwerken.`);
@@ -184,24 +184,24 @@ export class PartnerRepository extends BaseDirectusRepository {
 				slug
 			};
 		} catch (error) {
-			throw this.logAndWrapError(error, this.updatePartnerById.name);
+			throw this.logAndWrapError(error, this.updateAuditById.name);
 		}
 	}
 
 	/**
 	 * Delete a website by id; returns the deleted id on success.
 	 *
-	 * @param {string} partnerId
+	 * @param {string} auditId
 	 * @returns {Promise<{ id: string } | null>}
 	 */
-	async deletePartnerById(partnerId) {
+	async deleteAuditById(auditId) {
 		try {
-			const query = getQueryDeletePartner(partnerId);
+			const query = getQueryDeleteAudit(auditId);
 			const raw = await this.client.query(query);
 			const row = raw.delete_toolgankelijk_website_item ?? null;
 			return row ? { id: row.id } : null;
 		} catch (error) {
-			throw this.logAndWrapError(error, this.deletePartnerById.name);
+			throw this.logAndWrapError(error, this.deleteAuditById.name);
 		}
 	}
 }

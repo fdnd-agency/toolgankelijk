@@ -15,7 +15,7 @@
 
 	let websites = $derived(data.websitesData || []);
 	let principles = $derived(data.principlesData?.principles || []);
-	let partners = $derived(data.partnersData || []);
+	let partners = $derived(data.auditsData || []);
 
 	let isPartnerPage = $derived(!!$page.params.partner || !!$page.params.slug);
 

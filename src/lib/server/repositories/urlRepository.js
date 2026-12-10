@@ -277,25 +277,25 @@ export class UrlRepository extends BaseDirectusRepository {
 	 * Fetches all URL records associated with a specific partner.
 	 * Uses internal pagination to retrieve all matching items from the collection.
 	 *
-	 * @param {string} partnerId The unique identifier of the partner (website_id).
+	 * @param {string} auditId The unique identifier of the partner (website_id).
 	 * @param {Object} [options] Optional configuration for the fetch operation.
 	 * @param {number} [options.batchSize=100] Number of items to fetch per request.
 	 * @param {number} [options.delayMs=0] Optional delay in milliseconds between paginated requests.
 	 * @returns {Promise<Array<Pick<Url, 'id'>>>} A promise that resolves to an array of objects containing at least the URL ID.
 	 */
-	async getAllPartnerUrls(partnerId, { batchSize = 100, delayMs = 0 } = {}) {
-		if (!partnerId) {
-			throw new TypeError('getPartnerUrls: "partnerId" is required');
+	async getAllAuditUrls(auditId, { batchSize = 100, delayMs = 0 } = {}) {
+		if (!auditId) {
+			throw new TypeError('getAllAuditUrls: "auditId" is required');
 		}
 		if (typeof batchSize !== 'number' || batchSize <= 0) {
-			throw new TypeError('getPartnerUrls: "batchSize" must be a positive number');
+			throw new TypeError('getAllAuditUrls: "batchSize" must be a positive number');
 		}
 		if (typeof delayMs !== 'number' || delayMs < 0) {
-			throw new TypeError('getPartnerUrls: "delayMs" must be a non-negative number');
+			throw new TypeError('getAllAuditUrls: "delayMs" must be a non-negative number');
 		}
 
 		const filter = {
-			website_id: { _eq: partnerId }
+			website_id: { _eq: auditId }
 		};
 
 		const fields = ['id', 'name', 'url', 'slug', 'website_id.slug'];
@@ -311,7 +311,7 @@ export class UrlRepository extends BaseDirectusRepository {
 				})
 			});
 		} catch (error) {
-			throw this.logAndWrapError(error, this.getAllPartnerUrls.name);
+			throw this.logAndWrapError(error, this.getAllAuditUrls.name);
 		}
 	}
 

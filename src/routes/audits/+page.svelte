@@ -11,7 +11,7 @@
 	let { data, form } = $props();
 
 	let params = $derived($page.params);
-	let partners = $derived(data.partnersData);
+	let partners = $derived(data.auditsData);
 
 	let skip = $derived(data.skip);
 	const first = $derived(data.first);
@@ -42,7 +42,7 @@
 {#if showAddForm}
 	<FormOverlay title="Partner toevoegen" closeHref="/audits">
 		<AddForm
-			action="?/addPartner"
+			action="?/addAudit"
 			nameLabel="Partner naam"
 			urlLabel="Website url"
 			closeHref="/audits"

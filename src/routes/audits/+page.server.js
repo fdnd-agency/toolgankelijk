@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { partnerRepository } from '$lib/server/index.js';
+import { auditRepository } from '$lib/server/index.js';
 import { normalizeHttpUrl } from '$lib/utils/url.js';
 import { createFilter, sortOptions } from '$lib/utils/filters.js';
 
@@ -18,7 +18,7 @@ export async function load(event) {
 	const sort = createFilter(url, { name: 'sort', label: 'Sorteren op:', options: sortOptions });
 
 	// Directus sorts all partners before the page of 20 is taken
-	const data = await partnerRepository.listPartners({
+	const data = await auditRepository.listAudits({
 		limit: first,
 		offset: skip,
 		order: sort.value
@@ -40,7 +40,7 @@ export async function load(event) {
 }
 
 export const actions = {
-	addPartner: async ({ request, locals }) => {
+	addAudit: async ({ request, locals }) => {
 		if (!locals?.user?.isEmailVerified) {
 			throw redirect(302, '/login');
 		}
@@ -57,7 +57,7 @@ export const actions = {
 			}
 
 			const slug = name.toLowerCase();
-			const partner = await partnerRepository.createPartner({ name, url, slug });
+			const partner = await auditRepository.createAudit({ name, url, slug });
 
 			return {
 				partner,

@@ -1,9 +1,9 @@
 // Partner & website related queries
 
 // sort is a Directus field name, a leading "-" sorts descending (e.g. "title" or "-title")
-export default function getQueryPartner(limit = 20, offset = 0, sort = 'title') {
+export default function getQueryAudits(limit = 20, offset = 0, sort = 'title') {
 	return `
-		query GetPartners {
+		query GetAudits {
 			toolgankelijk_website(limit: ${limit}, offset: ${offset}, sort: ["${sort}"]) {
 				id
 				title
@@ -97,7 +97,7 @@ export function getQueryWebsite(slug, limit = 20, offset = 0, sort = 'name') {
 	`;
 }
 
-export function getQueryUrlsByPartnerId(id, skip = 0, first = 100) {
+export function getQueryUrlsByAuditId(id, skip = 0, first = 100) {
 	return `
 		query {
 			toolgankelijk_url(
@@ -111,7 +111,7 @@ export function getQueryUrlsByPartnerId(id, skip = 0, first = 100) {
 	`;
 }
 
-export function getQueryAddPartner(name, url, slug) {
+export function getQueryAddAudit(name, url, slug) {
 	return `
 		mutation {
 			create_toolgankelijk_website_item(
@@ -130,7 +130,7 @@ export function getQueryAddPartner(name, url, slug) {
 	`;
 }
 
-export function getQueryUpdatePartner(name, slug, url, id) {
+export function getQueryUpdateAudit(name, slug, url, id) {
 	return `
 		mutation {
 			update_toolgankelijk_website_item(
@@ -143,7 +143,7 @@ export function getQueryUpdatePartner(name, slug, url, id) {
 	`;
 }
 
-export function getQueryDeletePartner(id) {
+export function getQueryDeleteAudit(id) {
 	return `
 		mutation {
 			delete_toolgankelijk_website_item(id: "${id}") {

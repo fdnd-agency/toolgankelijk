@@ -1,4 +1,4 @@
-import { partnerRepository, urlRepository } from '$lib/server/index.js';
+import { auditRepository, urlRepository } from '$lib/server/index.js';
 import { SSEService } from '$lib/server/SSE.js';
 import { delay } from '$lib/utils/delay.js';
 import {
@@ -78,7 +78,7 @@ export async function POST({ request }) {
 				}
 				await pushProgressUpdateToClient({ status: 'Alle urls zijn toegevoegd.', type: 'done' });
 			}
-			await partnerRepository.updatePartnerById({ id, name, url, slug });
+			await auditRepository.updateAuditById({ id, name, url, slug });
 			await pushProgressUpdateToClient({ status: 'Partner bijgewerkt', type: 'done' });
 		} catch (error) {
 			SSEService.pushError(session, error);

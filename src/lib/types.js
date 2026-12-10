@@ -36,7 +36,7 @@
 /**
  * Partner website.
  *
- * @typedef {Object} PartnerWebsite
+ * @typedef {Object} AuditWebsite
  * @property {string} id
  * @property {string} title
  * @property {string} slug
@@ -175,10 +175,10 @@
  */
 
 /**
- * Data returned from the partner overview query (`getQueryPartner`).
+ * Data returned from the partner overview query (`getQueryAudits`).
  *
- * @typedef {Object} PartnerOverviewData
- * @property {PartnerWebsite[]} websites
+ * @typedef {Object} AuditOverviewData
+ * @property {AuditWebsite[]} websites
  * @property {number} totalWebsites
  * @property {Principle[]} principles
  */
@@ -200,7 +200,7 @@
  * Detailed website data as used on single-partner pages.
  *
  * @typedef {Object} WebsiteDetails
- * @property {PartnerWebsite | null} website
+ * @property {AuditWebsite | null} website
  * @property {WebsiteUrl[]} urls
  * @property {number} totalUrls
  * @property {Principle[]} principles

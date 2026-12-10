@@ -1,4 +1,4 @@
-import { partnerRepository, urlRepository } from '$lib/server/index.js';
+import { auditRepository, urlRepository } from '$lib/server/index.js';
 import { SSEService } from '$lib/server/SSE.js';
 import { delay } from '$lib/utils/delay.js';
 
@@ -11,7 +11,7 @@ export async function POST({ request }) {
 			SSEService.push(session, { status: 'Partner verwijderen gestart', type: 'done' });
 
 			// 1. Verzamel alle urls van de partner
-			const allUrls = await urlRepository.getAllPartnerUrls(id);
+			const allUrls = await urlRepository.getAllAuditUrls(id);
 			SSEService.push(session, {
 				status: `Aantal urls gevonden: ${allUrls.length}`,
 				type: 'done'
@@ -32,7 +32,7 @@ export async function POST({ request }) {
 			}
 			SSEService.push(session, { status: 'Alle urls verwijderd.', type: 'done' });
 
-			const deleteResponse = await partnerRepository.deletePartnerById(id);
+			const deleteResponse = await auditRepository.deleteAuditById(id);
 			SSEService.push(session, {
 				status: 'Partner verwijderd',
 				type: 'done',

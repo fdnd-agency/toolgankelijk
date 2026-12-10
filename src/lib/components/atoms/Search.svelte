@@ -7,7 +7,7 @@
 
 	let input = $state();
 
-	function submitPartner() {
+	function submitSearch() {
 		let websites = document.querySelectorAll('.website');
 
 		websites.forEach((website) => {
@@ -24,8 +24,8 @@
 	});
 </script>
 
-<form class="form-off" oninput={submitPartner}>
-	<input type="search" id="partner-search" placeholder="Zoeken..." bind:value={input} />
+<form class="form-off" oninput={submitSearch}>
+	<input type="search" id="audit-search" placeholder="Zoeken..." bind:value={input} />
 	<button>
 		<Icon showIcon={true} iconName="search" size="small"/>
 	</button>
