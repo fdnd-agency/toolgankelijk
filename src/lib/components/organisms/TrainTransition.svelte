@@ -12,6 +12,10 @@
 	 *  3. the track is broken down piece by piece right behind the train,
 	 *     so it shortens smoothly instead of disappearing at once.
 	 *
+	 * CSS feature (Baseline newly available 2026): the view transition is started
+	 * with the type "train", and the CSS only targets it with the pseudo-class
+	 * :active-view-transition-type(train). No helper class on <html> is needed.
+	 *
 	 * Usage (in +layout.svelte):
 	 *   let train;
 	 *   onNavigate((navigation) => train?.transition(navigation));
@@ -36,6 +40,10 @@
 
 	const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+	// view transition types + :active-view-transition-type() (Baseline newly available, January 2026)
+	const supportsTransitionTypes = () =>
+		CSS.supports('selector(:active-view-transition-type(train))');
+
 	/**
 	 * Hook for SvelteKit's onNavigate. Returns a promise (so SvelteKit waits
 	 * with updating the DOM until the old page has been captured) or nothing
@@ -54,15 +62,20 @@
 			});
 		}
 
-		const root = document.documentElement;
-		root.classList.add('train-transition');
-		root.style.setProperty('--train-reveal', '0%');
+		// older browsers without view transition types: no train
+		if (!supportsTransitionTypes()) return;
+
+		document.documentElement.style.setProperty('--train-reveal', '0%');
 
 		return new Promise((resolve) => {
-			const viewTransition = document.startViewTransition(async () => {
-				await prepare();
-				resolve(); // let SvelteKit swap the page ...
-				await navigation.complete; // ... and wait until the new page is rendered
+			const viewTransition = document.startViewTransition({
+				// the type makes :active-view-transition-type(train) match in the CSS
+				types: ['train'],
+				update: async () => {
+					await prepare();
+					resolve(); // let SvelteKit swap the page ...
+					await navigation.complete; // ... and wait until the new page is rendered
+				}
 			});
 
 			viewTransition.ready.then(() => play(viewTransition)).catch(cleanup);
@@ -93,9 +106,6 @@
 		});
 		gsap.set(train, { x: -size * TRAIN_LENGTH });
 		gsap.set(trainBody, { y: 0 });
-
-		// the overlay becomes its own (live) layer in the view transition, above the page
-		overlay.classList.add('is-running');
 	}
 
 	/** The actual GSAP choreography. */
@@ -184,12 +194,9 @@
 
 	/** Put everything back in its resting state. */
 	function cleanup() {
-		const root = document.documentElement;
-		root.classList.remove('train-transition');
-		root.style.removeProperty('--train-reveal');
+		document.documentElement.style.removeProperty('--train-reveal');
 		if (!overlay) return;
 		gsap.killTweensOf([train, trainBody, rails, ...track.querySelectorAll('.sleeper')]);
-		overlay.classList.remove('is-running');
 		gsap.set(overlay, { autoAlpha: 0 });
 	}
 </script>
@@ -339,8 +346,8 @@
 		opacity: 0;
 	}
 
-	/* during the transition the overlay is its own live layer above the page snapshots */
-	.train-overlay:global(.is-running) {
+	/* during the train transition the overlay is its own live layer above the page snapshots */
+	:global(html:active-view-transition-type(train)) .train-overlay {
 		view-transition-name: train-track;
 	}
 
@@ -402,16 +409,18 @@
 	}
 
 	/* ---------- view transition pseudo-elements (driven by GSAP) ---------- */
+	/* :active-view-transition-type(train) only matches during the train transition, */
+	/* so the short cross-fade for filters is not affected.                          */
 
 	/* keep the snapshots on screen: GSAP decides when the transition is done */
-	:global(html.train-transition::view-transition-old(root)),
-	:global(html.train-transition::view-transition-new(root)) {
+	:global(html:active-view-transition-type(train)::view-transition-old(root)),
+	:global(html:active-view-transition-type(train)::view-transition-new(root)) {
 		animation: train-hold 10s linear both;
 		mix-blend-mode: normal;
 	}
 
 	/* the new page is revealed diagonally, following the train (--train-reveal is set by GSAP) */
-	:global(html.train-transition::view-transition-new(root)) {
+	:global(html:active-view-transition-type(train)::view-transition-new(root)) {
 		-webkit-mask-image: linear-gradient(
 			45deg,
 			#000 calc(var(--train-reveal, 0%) - 1.5%),
