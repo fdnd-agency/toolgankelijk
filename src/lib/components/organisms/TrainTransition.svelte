@@ -28,7 +28,11 @@
 	let overlay; // fixed full-screen wrapper
 	let track; // rotated track container
 	let rails; // both rails (clipped when the track is laid / broken down)
+	let train; // the svg train
+	let trainBody; // inner group of the train (used for the sway)
+
 	const SLEEPER_GAP = 0.42; // distance between sleepers, relative to the track width
+	const TRAIN_LENGTH = 5.4; // length of the train, relative to the track width
 	/**
 	 * Hook for SvelteKit's onNavigate. Returns a promise (so SvelteKit waits
 	 * with updating the DOM until the old page has been captured) or nothing
@@ -141,6 +145,127 @@
 			<span class="rail rail-top"></span>
 			<span class="rail rail-bottom"></span>
 		</div>
+
+		<svg
+			class="train"
+			bind:this={train}
+			viewBox="0 0 880 160"
+			preserveAspectRatio="none"
+			focusable="false"
+		>
+			<defs>
+				<linearGradient id="train-roof" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="#f1f3f5" />
+					<stop offset="0.5" stop-color="#d7dce1" />
+					<stop offset="1" stop-color="#b9c0c7" />
+				</linearGradient>
+				<linearGradient id="train-body" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="#ffd84a" />
+					<stop offset="0.5" stop-color="#ffc917" />
+					<stop offset="1" stop-color="#e6a800" />
+				</linearGradient>
+				<filter id="train-shadow" x="-10%" y="-30%" width="120%" height="160%">
+					<feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.35" />
+				</filter>
+				<!-- one carriage, front (nose) on the right side -->
+				<g id="train-carriage">
+					<rect x="0" y="6" width="420" height="148" rx="72" fill="url(#train-body)" />
+					<rect
+						x="14"
+						y="20"
+						width="392"
+						height="120"
+						rx="60"
+						fill="none"
+						stroke="#003082"
+						stroke-width="9"
+					/>
+					<rect x="34" y="34" width="352" height="92" rx="46" fill="url(#train-roof)" />
+					<!-- windscreen -->
+					<path
+						d="M 378 30 A 62 62 0 0 1 378 130"
+						fill="none"
+						stroke="#1d3557"
+						stroke-width="16"
+						stroke-linecap="round"
+					/>
+					<path
+						d="M 380 40 A 52 52 0 0 1 392 60"
+						fill="none"
+						stroke="#ffffff"
+						stroke-opacity="0.6"
+						stroke-width="4"
+						stroke-linecap="round"
+					/>
+					<!-- roof details -->
+					<rect
+						x="290"
+						y="56"
+						width="58"
+						height="48"
+						rx="4"
+						fill="#c3cad1"
+						stroke="#8e98a2"
+						stroke-width="2"
+					/>
+					<path
+						d="M 300 64 h38 M 300 72 h38 M 300 80 h38 M 300 88 h38 M 300 96 h38"
+						stroke="#7b8590"
+						stroke-width="2"
+					/>
+					<rect
+						x="190"
+						y="62"
+						width="70"
+						height="36"
+						rx="4"
+						fill="#c3cad1"
+						stroke="#8e98a2"
+						stroke-width="2"
+					/>
+					<path
+						d="M 198 72 h54 M 198 80 h54 M 198 88 h54"
+						stroke="#5f6b77"
+						stroke-width="4"
+						stroke-dasharray="5 3"
+					/>
+					<rect
+						x="90"
+						y="58"
+						width="60"
+						height="44"
+						rx="4"
+						fill="#cdd3d9"
+						stroke="#8e98a2"
+						stroke-width="2"
+					/>
+				</g>
+			</defs>
+
+			<g bind:this={trainBody} filter="url(#train-shadow)">
+				<!-- gangway between both carriages -->
+				<rect x="405" y="44" width="70" height="72" rx="6" fill="#3a4450" />
+				<path
+					d="M 420 46 v68 M 432 46 v68 M 444 46 v68 M 456 46 v68"
+					stroke="#252c34"
+					stroke-width="4"
+				/>
+
+				<!-- rear carriage: mirrored, so its windscreen points backwards -->
+				<use href="#train-carriage" transform="translate(420 0) scale(-1 1)" />
+				<!-- pantograph on the rear carriage -->
+				<g transform="translate(250 80)" stroke="#3a4450" stroke-width="5" stroke-linecap="round">
+					<rect x="-26" y="-22" width="52" height="44" rx="4" fill="#aeb6be" stroke-width="2" />
+					<path d="M -18 -16 L 18 16 M -18 16 L 18 -16 M 0 -20 v40" />
+				</g>
+
+				<!-- front carriage -->
+				<use href="#train-carriage" x="460" />
+				<!-- headlights -->
+				<circle cx="870" cy="52" r="5" fill="#fffbe6" />
+				<circle cx="870" cy="108" r="5" fill="#fffbe6" />
+			</g>
+		</svg>
 	</div>
 </div>
 <style>
@@ -198,4 +323,14 @@
 
 	.rail-bottom {
 		bottom: calc(var(--size) * 0.18);
+	}
+
+	.train {
+		position: absolute;
+		top: calc(var(--size) * -0.06);
+		left: 0;
+		width: calc(var(--size) * 5.4);
+		height: calc(var(--size) * 1.12);
+		overflow: visible;
+		will-change: transform;
 	}
