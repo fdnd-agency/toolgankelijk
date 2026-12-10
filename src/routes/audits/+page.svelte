@@ -65,6 +65,7 @@
 {/if}
 
 <section class="card-container">
+	<h2 class="omen">Durf jij te auditen?</h2>
 	{#each data.websites as website}
 		<Card {website} {principles} isUrl={false} />
 	{/each}
@@ -112,6 +113,7 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 3em;
 		list-style-type: none;
+		padding-block: 6em 10em;
 
 		@media (max-width: 1080px) {
 			grid-template-columns: 1fr;
@@ -164,6 +166,38 @@
 		to {
 			transform: translateX(30vh);
 			opacity: 0;
+		}
+	}
+
+	.omen {
+		margin-block: 2em 1em;
+		text-align: center;
+		grid-column: 1/-1;
+		font:
+			clamp(2rem, 6vw, 4rem) 'IM Fell English SC',
+			Georgia,
+			serif;
+		color: #e8bd7a;
+		text-shadow:
+			0 0 15px #c1121f,
+			3px 3px 0 #3a0206;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.omen {
+			animation: flicker 5s step-end infinite;
+		}
+	}
+
+	@keyframes flicker {
+		92% {
+			opacity: 0.4;
+		}
+		94% {
+			opacity: 1;
+		}
+		97% {
+			opacity: 0.6;
 		}
 	}
 </style>

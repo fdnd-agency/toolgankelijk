@@ -117,6 +117,7 @@
 		'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=';
 </script>
 
+
 <div class="card-wrapper">
 	<a
 		href={typeConfig.link}
@@ -225,6 +226,29 @@
 		container-name: card-component;
 	}
 
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.card-wrapper {
+				margin: 0 var(--margin-page-inline);
+				position: relative;
+				transform: perspective(1000px) rotateY(180deg);
+				transform-style: preserve-3d;
+				animation: --card-flip linear forwards;
+				animation-timeline: view(500px 100px);
+			}
+
+			.card-wrapper::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+				border-radius: var(--border-radius-l);
+				background: radial-gradient(circle at 50% 40%, #5a0a0a, #120202 70%);
+				backface-visibility: hidden;
+				transform: rotateY(180deg);
+			}
+		}
+	}
+
 	#card-partner {
 		background-color: var(--color-background-card);
 		padding: 1em;
@@ -232,7 +256,6 @@
 		width: 100%;
 		transition: 0.25s ease;
 		display: flex;
-		opacity: 0.8;
 	}
 
 	#card-url {
@@ -362,5 +385,11 @@
 		background-color: #b9005f !important;
 		border-color: #b9005f !important;
 		color: white !important;
+	}
+
+	@keyframes --card-flip {
+		to {
+			transform: perspective(1000px) rotateY(0deg);
+		}
 	}
 </style>
