@@ -20,7 +20,7 @@
 	let addHref = $derived(params?.auditUID ? `/audits/${params.auditUID}?add` : '/audits?add');
 	let addLabel = $derived(params?.auditUID ? 'Url toevoegen' : 'Partner toevoegen');
 	// tell the user what the search bar filters on this page
-	let searchPlaceholder = $derived(params?.auditUID ? 'Zoek op url' : 'Zoek op auditnaam');
+	let searchPlaceholder = $derived(params?.auditUID ? 'Zoek naar url...' : 'Zoek naar audit...');
 
 	// routes where the search bar and add partner button are shown
 	const topSubHeader = ['/audits', '/audits/[auditUID]'];
