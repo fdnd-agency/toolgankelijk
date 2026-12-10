@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Icon from '$lib/components/atoms/icon.svelte';
 
-	let { placeholderProp = 'Zoeken' } = $props();
+	let { placeholderProp = 'Zoeken', labelProp = 'Zoeken' } = $props();
 
 	let input = $state();
 
@@ -25,8 +25,9 @@
 </script>
 
 <form class="form-off" oninput={submitPartner}>
+	<label for="partner-search" class="visually-hidden">{labelProp}</label>
 	<input type="search" id="partner-search" placeholder={placeholderProp} bind:value={input} />
-	<button>
+	<button aria-label="Zoeken">
 		<Icon showIcon={true} iconName="search" size="small"/>
 	</button>
 </form>
@@ -53,11 +54,14 @@
 		display: none;
 	}
 
-	label {
-		position: relative;
-		align-items: center;
-		left: 7em;
-		opacity: 0.3;
+	/* hidden on screen but still read by screen readers */
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	input {
