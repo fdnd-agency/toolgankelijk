@@ -14,6 +14,7 @@
 		top: 0;
 		align-self: start;
 		height: 100vh;
+		z-index: 1;
 		overflow: hidden;
 		background: linear-gradient(90deg, #1c0f08, #5a321c 30% 70%, #1c0f08);
 		border-inline: 6px solid #77541c;

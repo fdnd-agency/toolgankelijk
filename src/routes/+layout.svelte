@@ -75,39 +75,4 @@
 		grid-template-columns: 6em minmax(0, 1fr);
 		min-height: 100vh;
 	}
-	
-	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) {
-			main {
-				margin: 0;
-				clip-path: inset(0);
-				min-height: 100vh;
-			}
-			
-			:global(main::before) {
-				content: '';
-				position: fixed;
-				inset: 0;
-				z-index: -1;
-				pointer-events: none;
-				background:
-					url('/creepy-face.png') center / 40% no-repeat,
-					#050202;
-				animation: eyes-grow linear both;
-				animation-timeline: scroll(root);
-				animation-range: 0 500px;
-			}
-
-			@keyframes -global-eyes-grow {
-				from {
-					scale: 1;
-					filter: brightness(0.4);
-				}
-				to {
-					scale: 1.8;
-					filter: brightness(1.1) sepia(0.5) saturate(4) hue-rotate(-30deg);
-				}
-			}
-		}
-	}
 </style>

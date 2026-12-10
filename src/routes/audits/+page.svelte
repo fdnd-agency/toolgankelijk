@@ -64,12 +64,14 @@
 	<div class="toast error"><p>{form?.message}</p></div>
 {/if}
 
-<section class="card-container">
-	<h2 class="omen">Durf jij te auditen?</h2>
-	{#each data.websites as website}
-		<Card {website} {principles} isUrl={false} />
-	{/each}
-</section>
+<div class="card-main">
+	<section class="card-container">
+		<h2 class="omen">Durf jij te auditen?</h2>
+		{#each data.websites as website}
+			<Card {website} {principles} isUrl={false} />
+		{/each}
+	</section>
+</div>
 
 <div class="scroll-color-override">
 	<NavButton
@@ -84,6 +86,39 @@
 </div>
 
 <style>
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+
+			.card-main {
+				clip-path: inset(0 -100vmax -100vmax);
+			}
+			
+			.card-main:before {
+				content: '';
+				position: fixed;
+				inset: 0;
+				z-index: -1;
+				pointer-events: none;
+				background:
+					url('/creepy-face.png') center / 40% no-repeat,
+					#050202;
+				animation: eyes-grow linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 500px;
+			}
+
+			@keyframes -global-eyes-grow {
+				from {
+					scale: 1;
+					filter: brightness(0.4);
+				}
+				to {
+					scale: 1.8;
+					filter: brightness(1.1) sepia(0.5) saturate(4) hue-rotate(-30deg);
+				}
+			}
+		}
+	}
 	section {
 		display: flex;
 		justify-content: space-between;
@@ -95,6 +130,7 @@
 	}
 
 	.scroll-color-override {
+		position: relative;
 		display: flex;
 		justify-content: flex-end;
 	}
