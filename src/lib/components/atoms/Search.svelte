@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Icon from '$lib/components/atoms/icon.svelte';
 
-	let { placeholderProp } = $props();
+	let { placeholderProp = 'Zoeken' } = $props();
 
 	let input = $state();
 
@@ -25,7 +25,7 @@
 </script>
 
 <form class="form-off" oninput={submitPartner}>
-	<input type="search" id="partner-search" placeholder="Zoeken..." bind:value={input} />
+	<input type="search" id="partner-search" placeholder={placeholderProp} bind:value={input} />
 	<button>
 		<Icon showIcon={true} iconName="search" size="small"/>
 	</button>

@@ -19,6 +19,8 @@
 	// inside a partner you add a url, otherwise you add a partner
 	let addHref = $derived(params?.auditUID ? `/audits/${params.auditUID}?add` : '/audits?add');
 	let addLabel = $derived(params?.auditUID ? 'Url toevoegen' : 'Partner toevoegen');
+	// tell the user what the search bar filters on this page
+	let searchPlaceholder = $derived(params?.auditUID ? 'Zoek op url' : 'Zoek op auditnaam');
 
 	// routes where the search bar and add partner button are shown
 	const topSubHeader = ['/audits', '/audits/[auditUID]'];
@@ -32,7 +34,7 @@
 		{#if showTopSubHeader}
 			<AddButton href={addHref} label={addLabel}/>
 
-			<Search/>
+			<Search placeholderProp={searchPlaceholder}/>
 		{/if}
 
 		{#if user && user.isEmailVerified}
