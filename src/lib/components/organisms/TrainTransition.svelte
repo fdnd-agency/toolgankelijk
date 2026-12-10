@@ -33,6 +33,9 @@
 
 	const SLEEPER_GAP = 0.42; // distance between sleepers, relative to the track width
 	const TRAIN_LENGTH = 5.4; // length of the train, relative to the track width
+
+	const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 	/**
 	 * Hook for SvelteKit's onNavigate. Returns a promise (so SvelteKit waits
 	 * with updating the DOM until the old page has been captured) or nothing
