@@ -83,13 +83,19 @@
 			opacity: 0,
 			rotation: () => gsap.utils.random(-12, 12)
 		});
+		gsap.set(train, { x: -size * TRAIN_LENGTH });
+		gsap.set(trainBody, { y: 0 });
 	}
 
 	/** The actual GSAP choreography. */
 	function play(viewTransition) {
 		const sleeperEls = gsap.utils.toArray(track.querySelectorAll('.sleeper'));
 		const removed = new Set();
+
+		const trainLength = size * TRAIN_LENGTH;
 		const tailGap = size * 0.6; // how far behind the train the track is broken down
+		const startX = -trainLength; // train fully before the track
+		const endX = trackLength + tailGap; // tail (+ gap) past the end of the track
 		// 1. lay the track from bottom-left to top-right
 		tl.to(rails, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power1.inOut' }, 0.1).to(
 			sleeperEls,
@@ -103,6 +109,25 @@
 			},
 			0
 		);
+
+		// a gentle sway of the carriages while driving
+		tl.to(
+			trainBody,
+			{ y: size * 0.025, duration: 0.12, ease: 'sine.inOut', repeat: 15, yoyo: true },
+			0.3
+		);
+
+		// 2. the train drives, 3. the track is broken down behind it
+		tl.fromTo(
+			train,
+			{ x: startX },
+			{
+				x: endX,
+				duration: 1.7,
+				ease: 'power2.inOut',
+				onUpdate() {
+					const x = gsap.getProperty(train, 'x');
+
 					// everything behind the tail of the train (minus a small gap) gets removed
 					const cut = gsap.utils.clamp(0, trackLength, x - tailGap);
 					// nothing to break down yet (also skips GSAP's immediate render of the start values,
@@ -122,6 +147,11 @@
 							ease: 'power2.in'
 						});
 					});
+				}
+			},
+			0.3
+		);
+
 		// make sure the last pieces are gone before the transition ends
 		tl.to({}, { duration: 0.4 });
 	}
