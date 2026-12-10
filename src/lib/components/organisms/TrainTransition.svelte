@@ -51,6 +51,9 @@
 			});
 		}
 
+		const root = document.documentElement;
+		root.classList.add('train-transition');
+		root.style.setProperty('--train-reveal', '0%');
 
 		return new Promise((resolve) => {
 			const viewTransition = document.startViewTransition(async () => {
@@ -77,6 +80,8 @@
 		sleepers = Array.from({ length: count }, (_, i) => i * gap);
 
 		await tick(); // wait until svelte rendered the sleepers
+
+		gsap.set(overlay, { autoAlpha: 1 });
 		gsap.set(rails, { clipPath: 'inset(0% 100% 0% 0%)' });
 		gsap.set(track.querySelectorAll('.sleeper'), {
 			scaleY: 0,
@@ -85,10 +90,14 @@
 		});
 		gsap.set(train, { x: -size * TRAIN_LENGTH });
 		gsap.set(trainBody, { y: 0 });
+
+		// the overlay becomes its own (live) layer in the view transition, above the page
+		overlay.classList.add('is-running');
 	}
 
 	/** The actual GSAP choreography. */
 	function play(viewTransition) {
+		const root = document.documentElement;
 		const sleeperEls = gsap.utils.toArray(track.querySelectorAll('.sleeper'));
 		const removed = new Set();
 
@@ -96,6 +105,15 @@
 		const tailGap = size * 0.6; // how far behind the train the track is broken down
 		const startX = -trainLength; // train fully before the track
 		const endX = trackLength + tailGap; // tail (+ gap) past the end of the track
+
+		// length of the gradient line of a 45deg linear-gradient over the viewport
+		const gradientLength = (window.innerWidth + window.innerHeight) / Math.SQRT2;
+
+		const tl = gsap.timeline({
+			defaults: { ease: 'power2.out' },
+			onComplete: () => viewTransition.skipTransition()
+		});
+
 		// 1. lay the track from bottom-left to top-right
 		tl.to(rails, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power1.inOut' }, 0.1).to(
 			sleeperEls,
@@ -128,6 +146,11 @@
 				onUpdate() {
 					const x = gsap.getProperty(train, 'x');
 
+					// reveal the new page up to the middle of the train
+					const middle = x + trainLength / 2 - trackLength / 2; // relative to screen centre
+					const reveal = gsap.utils.clamp(-8, 108, 50 + (middle / gradientLength) * 100);
+					root.style.setProperty('--train-reveal', `${reveal}%`);
+
 					// everything behind the tail of the train (minus a small gap) gets removed
 					const cut = gsap.utils.clamp(0, trackLength, x - tailGap);
 					// nothing to break down yet (also skips GSAP's immediate render of the start values,
@@ -155,6 +178,7 @@
 		// make sure the last pieces are gone before the transition ends
 		tl.to({}, { duration: 0.4 });
 	}
+
 	/** Put everything back in its resting state. */
 	function cleanup() {
 		const root = document.documentElement;
@@ -165,6 +189,8 @@
 		overlay.classList.remove('is-running');
 		gsap.set(overlay, { autoAlpha: 0 });
 	}
+</script>
+
 <div class="train-overlay" bind:this={overlay} aria-hidden="true">
 	<div class="track" bind:this={track} style="--size: {size}px; --length: {trackLength}px;">
 		{#each sleepers as x, i (i)}
@@ -298,6 +324,7 @@
 		</svg>
 	</div>
 </div>
+
 <style>
 	.train-overlay {
 		position: fixed;
@@ -308,6 +335,12 @@
 		visibility: hidden;
 		opacity: 0;
 	}
+
+	/* during the transition the overlay is its own live layer above the page snapshots */
+	.train-overlay:global(.is-running) {
+		view-transition-name: train-track;
+	}
+
 	/* the track is laid out horizontally and rotated 45deg around the screen centre */
 	.track {
 		position: absolute;
@@ -364,3 +397,45 @@
 		overflow: visible;
 		will-change: transform;
 	}
+
+	/* ---------- view transition pseudo-elements (driven by GSAP) ---------- */
+
+	/* keep the snapshots on screen: GSAP decides when the transition is done */
+	:global(html.train-transition::view-transition-old(root)),
+	:global(html.train-transition::view-transition-new(root)) {
+		animation: train-hold 10s linear both;
+		mix-blend-mode: normal;
+	}
+
+	/* the new page is revealed diagonally, following the train (--train-reveal is set by GSAP) */
+	:global(html.train-transition::view-transition-new(root)) {
+		-webkit-mask-image: linear-gradient(
+			45deg,
+			#000 calc(var(--train-reveal, 0%) - 1.5%),
+			transparent calc(var(--train-reveal, 0%) + 1.5%)
+		);
+		mask-image: linear-gradient(
+			45deg,
+			#000 calc(var(--train-reveal, 0%) - 1.5%),
+			transparent calc(var(--train-reveal, 0%) + 1.5%)
+		);
+	}
+
+	:global(::view-transition-group(train-track)),
+	:global(::view-transition-new(train-track)) {
+		animation: none;
+	}
+
+	:global(::view-transition-old(train-track)) {
+		display: none;
+	}
+
+	@keyframes -global-train-hold {
+		from {
+			opacity: 1;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+</style>
