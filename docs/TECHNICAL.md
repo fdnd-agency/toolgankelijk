@@ -23,7 +23,7 @@ The project consists of two interacting applications:
 
 ## Collaboration Between the Projects
 
-- **toolgankelijk** manages partners, websites, URLs, and accessibility checks via a **Directus CMS**.
+- **toolgankelijk** manages audits (websites), URLs, and accessibility checks via a **Directus CMS**.
 - **toolgankelijk-audit** performs automated WCAG audits periodically or on demand on partner URLs.
 - The front-end initiates an audit via an API call to the audit service in `toolgankelijk-audit`.
 - Audit results are written back to Directus so the front-end can immediately display the current status.
@@ -123,8 +123,8 @@ The project consists of two interacting applications:
 
 The project uses the Repository pattern for data retrieval from Directus. Repositories are located in `src/lib/server/repositories/` and use REST or GraphQL queries from `src/lib/server/queries/`.
 
-- File: [`src/lib/server/repositories/partnerRepository.js`](../src/lib/server/repositories/partnerRepository.js)
-  - Function: Manages partner and website data (fetching, adding, editing, deleting).
+- File: [`src/lib/server/repositories/auditRepository.js`](../src/lib/server/repositories/auditRepository.js)
+  - Function: Manages audit (website) data (fetching, adding, editing, deleting).
 - File: [`src/lib/server/repositories/urlRepository.js`](../src/lib/server/repositories/urlRepository.js)
   - Function: Manages URL data and the associated manual checks.
 - File: [`src/lib/server/repositories/contentRepository.js`](../src/lib/server/repositories/contentRepository.js)
@@ -141,13 +141,13 @@ The project uses the Repository pattern for data retrieval from Directus. Reposi
 - File: [`src/lib/server/services/AuditService.js`](../../toolgankelijk-audit/src/lib/server/services/AuditService.js)
   - Function: The `AuditService` class manages the core logic for running audits, processing results, and calling repository methods.
 - File: [`src/routes/api/specifiedUrls/+server.js`](../../toolgankelijk-audit/src/routes/api/specifiedUrls/+server.js)
-  - Function: Endpoint for executing audits on specific partner URLs.
+  - Function: Endpoint for executing audits on specific audit URLs.
 - File: [`src/routes/api/allUrls/+server.js`](../../toolgankelijk-audit/src/routes/api/allUrls/+server.js)
-  - Function: Endpoint for executing a periodic audit on all URLs of all partners.
+  - Function: Endpoint for executing a periodic audit on all URLs of all audits.
 - File: [`src/routes/api/isProjectRunning/+server.js`](../../toolgankelijk-audit/src/routes/api/isProjectRunning/+server.js)
   - Function: Endpoint for health check of the audit backend.
 - File: [`src/lib/server/utils/ActiveAudits.js`](../../toolgankelijk-audit/src/lib/server/utils/ActiveAudits.js)
-  - Function: The `ActiveAudits` singleton tracks which partners are currently being audited to prevent duplicate audits.
+  - Function: The `ActiveAudits` singleton tracks which websites are currently being audited to prevent duplicate audits.
 - File: [`src/lib/server/utils/AuditRunner.js`](../../toolgankelijk-audit/src/lib/server/utils/AuditRunner.js)
   - Function: The `AuditRunner` performs the actual accessibility audit on a URL using Puppeteer and axe-core.
 - File: [`src/lib/server/utils/RequestRetry.js`](../../toolgankelijk-audit/src/lib/server/utils/RequestRetry.js)
@@ -169,7 +169,7 @@ The project uses the Repository pattern for data retrieval from Directus. Reposi
 - **Test**: Audit/test result of a URL at a specific moment.
 - **TestNode**: Detailed information about a specific finding within a Test.
 - **URL**: A specific page of a website, linked to a Website.
-- **Website**: Contains general info about a partner/website.
+- **Website**: Contains general info about an audited website.
 
 ## API Documentation
 
@@ -186,10 +186,10 @@ The project uses the Repository pattern for data retrieval from Directus. Reposi
     - `urls`: JSON string of an array of URLs
     - `slug`: website slug
   - Operation: Sends a request to the audit backend (see `TOOLGANKELIJK_AUDIT_URL` in `.env`).
-- **Partner/URL Management APIs**:
-  - Add Partner: [`/api/addPartner`](../src/routes/api/addPartner/+server.js) (`POST`)
-  - Edit Partner: [`/api/editPartner`](../src/routes/api/editPartner/+server.js) (`POST`)
-  - Delete Partner: [`/api/deletePartner`](../src/routes/api/deletePartner/+server.js) (`POST`)
+- **Audit/URL Management APIs**:
+  - Add Audit: [`/api/addAudit`](../src/routes/api/addAudit/+server.js) (`POST`)
+  - Edit Audit: [`/api/editAudit`](../src/routes/api/editAudit/+server.js) (`POST`)
+  - Delete Audit: [`/api/deleteAudit`](../src/routes/api/deleteAudit/+server.js) (`POST`)
   - Add URL: [`/api/addUrl`](../src/routes/api/addUrl/+server.js) (`POST`)
   - Edit URL: [`/api/editUrl`](../src/routes/api/editUrl/+server.js) (`POST`)
   - Delete URL: [`/api/deleteUrl`](../src/routes/api/deleteUrl/+server.js) (`POST`)
@@ -216,13 +216,13 @@ The project uses the Repository pattern for data retrieval from Directus. Reposi
   - Function: Receives a list of URLs and a websiteSlug, performs audits on these URLs using Puppeteer and axe-core, and writes the results back to Directus.
   - Response:
     - `200`: Audit executed successfully
-    - `409`: Audit is already in progress for this partner
+    - `409`: Audit is already in progress for this audit
     - `500`: Error while executing audit
 
 - **/api/allUrls**
 
   - Method: `POST`
-  - Function: Starts a periodic audit on all URLs of all partners.
+  - Function: Starts a periodic audit on all URLs of all audits.
   - Body: None or optional configuration object
   - Response:
     - `200`: Audit started

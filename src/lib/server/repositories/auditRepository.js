@@ -1,7 +1,7 @@
 //@ts-check
 
 /**
- * Partner websites (`toolgankelijk_website`): overview list, detail by slug, URL ids, and CRUD.
+ * Audit websites (`toolgankelijk_website`): overview list, detail by slug, URL ids, and CRUD.
  */
 import { BaseDirectusRepository } from '$lib/server/repositories/baseRepository';
 import { error } from '@sveltejs/kit';
@@ -19,7 +19,7 @@ import getQueryAudits, {
 /** @typedef {import('$lib/types').WebsiteDetails} WebsiteDetails */
 
 /**
- * Maps partner GraphQL payloads (principles, guidelines, success-criteria junctions) to normalized app types.
+ * Maps audit GraphQL payloads (principles, guidelines, success-criteria junctions) to normalized app types.
  *
  * @extends {BaseDirectusRepository}
  */
@@ -27,7 +27,7 @@ export class AuditRepository extends BaseDirectusRepository {
 	// Helper functions
 
 	/**
-	 * M2M junction row → `{ id }` for partner card totals.
+	 * M2M junction row → `{ id }` for audit card totals.
 	 *
 	 * @param {unknown} row
 	 * @returns {import('$lib/types').SuccessCriteriaIdRef}
@@ -40,7 +40,7 @@ export class AuditRepository extends BaseDirectusRepository {
 	}
 
 	/**
-	 * Partner overview: principle→guidelines junction row with nested guideline + m2m success criteria.
+	 * Audit overview: principle→guidelines junction row with nested guideline + m2m success criteria.
 	 * `successCriteria` is `null` when the relation was not loaded; otherwise id-only refs (`SuccessCriteriaIdRef`).
 	 *
 	 * @param {unknown} guideline
@@ -61,7 +61,7 @@ export class AuditRepository extends BaseDirectusRepository {
 	}
 
 	/**
-	 * Raw `toolgankelijk_principle` nodes from partner queries → `Principle[]`.
+	 * Raw `toolgankelijk_principle` nodes from audit queries → `Principle[]`.
 	 *
 	 * @param {unknown} principlesRaw
 	 * @returns {import('$lib/types').Principle[]}
@@ -143,7 +143,7 @@ export class AuditRepository extends BaseDirectusRepository {
 	}
 
 	/**
-	 * Create a partner website row.
+	 * Create an audit website row.
 	 *
 	 * @param {{ name: string; url: string; slug: string; totalUrls?: number }} input
 	 * @returns {Promise<AuditWebsite|null>}
@@ -153,7 +153,7 @@ export class AuditRepository extends BaseDirectusRepository {
 			const query = getQueryAddAudit(name, url, slug);
 			const raw = await this.client.query(query);
 			const row = raw.create_toolgankelijk_website_item ?? null;
-			if (!row) throw new Error(`Kon partner '${name}' niet aanmaken.`);
+			if (!row) throw new Error(`Kon audit '${name}' niet aanmaken.`);
 			return {
 				id: row.id,
 				title: row.title,
@@ -176,7 +176,7 @@ export class AuditRepository extends BaseDirectusRepository {
 			const query = getQueryUpdateAudit(name, slug, url, id);
 			const raw = await this.client.query(query);
 			const row = raw.update_toolgankelijk_website_item ?? null;
-			if (!row) throw new Error(`Kon partner met ID '${id}' niet bijwerken.`);
+			if (!row) throw new Error(`Kon audit met ID '${id}' niet bijwerken.`);
 			return {
 				id: row.id,
 				title: name,

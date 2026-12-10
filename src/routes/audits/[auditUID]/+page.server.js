@@ -18,7 +18,7 @@ export async function load(event) {
 	// filters from the url (?sort=z-a), shown in the subheader
 	const sort = createFilter(url, { name: 'sort', label: 'Sorteren op:', options: sortOptions });
 
-	// Directus sorts all urls of this partner before the page of 20 is taken
+	// Directus sorts all urls of this audit before the page of 20 is taken
 	const data = await auditRepository.getWebsiteBySlug(auditUID, {
 		limit: first,
 		offset: skip,

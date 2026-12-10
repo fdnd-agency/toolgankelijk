@@ -22,23 +22,23 @@
 	// typeconfig is a variable given with onclick function of the button
 	const typeConfig = {
 		addAudit: {
-			title: 'Partner toevoegen',
+			title: 'Audit toevoegen',
 			action: '/api/addAudit',
 			tip: 'Voeg een bestaande website toe.',
 			btn: 'Toevoegen',
 			type: 0
 		},
 		editAudit: {
-			title: 'Partner bewerken',
+			title: 'Audit bewerken',
 			action: '/api/editAudit',
 			tip: null,
 			btn: 'Bewerken',
 			type: 0
 		},
 		deleteAudit: {
-			title: 'Partner verwijderen',
+			title: 'Audit verwijderen',
 			action: '/api/deleteAudit',
-			tip: 'Deze partner wordt permanent verwijderd.',
+			tip: 'Deze audit wordt permanent verwijderd.',
 			btn: 'Verwijderen',
 			type: 0
 		},
@@ -254,7 +254,7 @@
 
 					<div class="form-checkbox">
 						<input id="sitemap" name="sitemap" type="checkbox" />
-						<label for="sitemap">Sitemap ophalen van deze partner?</label>
+						<label for="sitemap">Sitemap ophalen van deze website?</label>
 					</div>
 				{/if}
 

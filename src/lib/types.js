@@ -15,7 +15,7 @@
  */
 
 /**
- * Minimal success-criteria reference (id only), e.g. partner card counts or check junctions.
+ * Minimal success-criteria reference (id only), e.g. audit card counts or check junctions.
  *
  * @typedef {Object} SuccessCriteriaIdRef
  * @property {string} id
@@ -34,7 +34,7 @@
  */
 
 /**
- * Partner website.
+ * Website that is being audited.
  *
  * @typedef {Object} AuditWebsite
  * @property {string} id
@@ -45,7 +45,7 @@
  */
 
 /**
- * URL belonging to a partner website.
+ * URL belonging to an audit website.
  *
  * @typedef {Object} WebsiteUrl
  * @property {string} id
@@ -56,7 +56,7 @@
  */
 
 /**
- * Guideline with optional nested success criteria (partner overview, principles list).
+ * Guideline with optional nested success criteria (audit overview, principles list).
  *
  * @typedef {Object} Guideline
  * @property {string} id
@@ -67,7 +67,7 @@
  */
 
 /**
- * WCAG principle with nested guidelines (`getAllPrinciples`, partner queries).
+ * WCAG principle with nested guidelines (`getAllPrinciples`, audit queries).
  *
  * @typedef {Object} Principle
  * @property {string} id
@@ -171,11 +171,11 @@
 
 /**
  * AGGREGATED TYPES
- * Composite shapes from partner or URL repository queries.
+ * Composite shapes from audit or URL repository queries.
  */
 
 /**
- * Data returned from the partner overview query (`getQueryAudits`).
+ * Data returned from the audit overview query (`getQueryAudits`).
  *
  * @typedef {Object} AuditOverviewData
  * @property {AuditWebsite[]} websites
@@ -197,7 +197,7 @@
  */
 
 /**
- * Detailed website data as used on single-partner pages.
+ * Detailed website data as used on single-audit pages.
  *
  * @typedef {Object} WebsiteDetails
  * @property {AuditWebsite | null} website

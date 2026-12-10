@@ -8,9 +8,9 @@ export async function POST({ request }) {
 
 	return SSEService.createSseResponse(request, async (session) => {
 		try {
-			SSEService.push(session, { status: 'Partner verwijderen gestart', type: 'done' });
+			SSEService.push(session, { status: 'Audit verwijderen gestart', type: 'done' });
 
-			// 1. Verzamel alle urls van de partner
+			// 1. Verzamel alle urls van de audit
 			const allUrls = await urlRepository.getAllAuditUrls(id);
 			SSEService.push(session, {
 				status: `Aantal urls gevonden: ${allUrls.length}`,
@@ -34,7 +34,7 @@ export async function POST({ request }) {
 
 			const deleteResponse = await auditRepository.deleteAuditById(id);
 			SSEService.push(session, {
-				status: 'Partner verwijderd',
+				status: 'Audit verwijderd',
 				type: 'done',
 				response: deleteResponse
 			});

@@ -17,7 +17,7 @@ export async function load(event) {
 	// filters from the url (?sort=z-a), shown in the subheader
 	const sort = createFilter(url, { name: 'sort', label: 'Sorteren op:', options: sortOptions });
 
-	// Directus sorts all partners before the page of 20 is taken
+	// Directus sorts all audits before the page of 20 is taken
 	const data = await auditRepository.listAudits({
 		limit: first,
 		offset: skip,
@@ -57,10 +57,10 @@ export const actions = {
 			}
 
 			const slug = name.toLowerCase();
-			const partner = await auditRepository.createAudit({ name, url, slug });
+			const audit = await auditRepository.createAudit({ name, url, slug });
 
 			return {
-				partner,
+				audit,
 				success: true,
 				message: name + ' is toegevoegd.'
 			};

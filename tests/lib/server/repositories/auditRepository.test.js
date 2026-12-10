@@ -126,7 +126,7 @@ describe('AuditRepository', () => {
 	});
 
 	describe('updateAuditById', () => {
-		it('returns partner with title/homepage from arguments', async () => {
+		it('returns audit with title/homepage from arguments', async () => {
 			client.query.mockResolvedValue({
 				update_toolgankelijk_website_item: { id: 'w1' }
 			});

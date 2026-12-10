@@ -48,7 +48,7 @@ This is the most up to date design of the application with the design system imp
 
 By applying a layout grid and a fixed color palette to the homepage, it already looks much more structured than before. The new design has not yet been fully implemented on the home page, but it is clearly moving in the right direction.
 
-**Partner Cards**
+**Audit Cards**
 
 <img width="624" height="196" alt="ss-4" src="https://github.com/user-attachments/assets/ae96d4d7-50aa-4919-b271-ddc218a37132" />
 
@@ -78,13 +78,13 @@ The Component Library is build up according the atomic design rule here are the 
 
 The header is updated to match the style of the newly designed version of the tool. Additionally, the header must be disabled on the login page, and the hamburger menu should be built using progressive enhancement (PE).
 
-The subheader displaying navigation elements for partners and URLs, which includes breadcrumbs, a search tool, an "add a partner" button, and filtering capabilities (note: not all features will be fully functional yet). Specifically, on the principle page, the subheader needs to display filtering options for all levels and principles.
+The subheader displaying navigation elements for audits and URLs, which includes breadcrumbs, a search tool, an "add an audit" button, and filtering capabilities (note: not all features will be fully functional yet). Specifically, on the principle page, the subheader needs to display filtering options for all levels and principles.
 
 **Card**
 
 <img width="1346" height="376" alt="image 3" src="https://github.com/user-attachments/assets/fa6e9c21-f95d-4831-a011-41f7f0910d22" />
 
-The card component provides a quick, clear summary for a specific partner or URL. Displayed directly on both the partner and URL overview pages, it automatically loads the partner's profile photo and highlights their current accessibility test score at a glance.
+The card component provides a quick, clear summary for a specific audit or URL. Displayed directly on both the audit and URL overview pages, it automatically loads the website's profile photo and highlights their current accessibility test score at a glance.
 
 **Dialog**
 
@@ -92,13 +92,13 @@ The card component provides a quick, clear summary for a specific partner or URL
 
 The dialog component is a fully refactored pop-up modal that matches our latest Figma designs and successfully replaces a large amount of legacy code. It appears whenever you need to start, edit, or delete an audit.
 
-It is also used for adding new URLs and partners, providing a simple form to collect the name and URL, displaying helpful tip messages, and offering a convenient option to automatically fetch a sitemap during the process.
+It is also used for adding new URLs and audits, providing a simple form to collect the name and URL, displaying helpful tip messages, and offering a convenient option to automatically fetch a sitemap during the process.
 
 **Breadcrumb**
 
 <img width="562" height="390" alt="image 5" src="https://github.com/user-attachments/assets/94bb274f-a9f6-4fd8-bfb2-d293f9ebb071" />
 
-The Breadcrumb shows where you are located on the tool. It is a combination of a breadcrumb and dropdown function. You can navigate to all partner/urls by using the breadcrumbs. This has been fully tested on Progressive Enhancement as if the dropdown still works without using JavaScript.
+The Breadcrumb shows where you are located on the tool. It is a combination of a breadcrumb and dropdown function. You can navigate to all audits/urls by using the breadcrumbs. This has been fully tested on Progressive Enhancement as if the dropdown still works without using JavaScript.
 
 ## Other Pages
 

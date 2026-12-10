@@ -7,7 +7,7 @@ export async function load({ params, locals }) {
 
 	const websitesData = auditUID
 		? await auditRepository.getWebsiteBySlug(auditUID, { limit: 20, offset: 0 }) //If auditUID is present, get the specific website by slug
-		: { website: null, urls: [], totalUrls: 0, principles: auditsData.principles }; //else return the partners data with all principles
+		: { website: null, urls: [], totalUrls: 0, principles: auditsData.principles }; //else return the audits data with all principles
 
 	const principlesData = { principles: websitesData.principles };
 	return {

@@ -39,7 +39,7 @@ export async function POST({ request }) {
 		};
 
 		try {
-			await pushProgressUpdateToClient({ status: 'Partner bijwerken gestart', type: 'done' });
+			await pushProgressUpdateToClient({ status: 'Audit bijwerken gestart', type: 'done' });
 			await delay(500);
 
 			let url = rawUrl;
@@ -53,7 +53,7 @@ export async function POST({ request }) {
 					sitemapUrls.length > 0 ? sitemapUrls : await crawlUrls(url, pushProgressUpdateToClient);
 			}
 
-			await pushProgressUpdateToClient({ status: 'Partner data verwerkt.', type: 'done' });
+			await pushProgressUpdateToClient({ status: 'Audit data verwerkt.', type: 'done' });
 
 			if (toggle && urls.length) {
 				const { total } = await processUrls(urls, slug, pushProgressUpdateToClient);
@@ -79,7 +79,7 @@ export async function POST({ request }) {
 				await pushProgressUpdateToClient({ status: 'Alle urls zijn toegevoegd.', type: 'done' });
 			}
 			await auditRepository.updateAuditById({ id, name, url, slug });
-			await pushProgressUpdateToClient({ status: 'Partner bijgewerkt', type: 'done' });
+			await pushProgressUpdateToClient({ status: 'Audit bijgewerkt', type: 'done' });
 		} catch (error) {
 			SSEService.pushError(session, error);
 		}

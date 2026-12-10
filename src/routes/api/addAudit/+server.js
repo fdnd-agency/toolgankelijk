@@ -39,7 +39,7 @@ export async function POST({ request }) {
 		};
 
 		try {
-			await pushProgressUpdateToClient({ status: 'Partner data verwerkt.', type: 'done' });
+			await pushProgressUpdateToClient({ status: 'Audit data verwerkt.', type: 'done' });
 
 			let url = rawUrl;
 			let urls = [];
@@ -54,10 +54,10 @@ export async function POST({ request }) {
 
 			if (!id) {
 				await auditRepository.createAudit({ name, url, slug, totalUrls: urls.length });
-				await pushProgressUpdateToClient({ status: 'Partner toegevoegd', type: 'done' });
+				await pushProgressUpdateToClient({ status: 'Audit toegevoegd', type: 'done' });
 				await delay(1000);
 			} else {
-				await pushProgressUpdateToClient({ status: 'Partner bestaat al', type: 'warning' });
+				await pushProgressUpdateToClient({ status: 'Audit bestaat al', type: 'warning' });
 				await delay(1000);
 			}
 
@@ -70,7 +70,7 @@ export async function POST({ request }) {
 					await urlRepository.createEmptyCheckForUrl({ websiteSlug: slug, urlSlug });
 				}
 
-				await pushProgressUpdateToClient({ status: 'Partner bijgewerkt', type: 'done' });
+				await pushProgressUpdateToClient({ status: 'Audit bijgewerkt', type: 'done' });
 				await delay(1000);
 				await pushProgressUpdateToClient({ status: 'Alle urls zijn toegevoegd', type: 'done' });
 			}

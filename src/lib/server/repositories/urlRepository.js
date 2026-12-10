@@ -274,10 +274,10 @@ export class UrlRepository extends BaseDirectusRepository {
 			.filter((r) => r.junctionId !== '' && r.criterionId !== '');
 	}
 	/**
-	 * Fetches all URL records associated with a specific partner.
+	 * Fetches all URL records associated with a specific audit.
 	 * Uses internal pagination to retrieve all matching items from the collection.
 	 *
-	 * @param {string} auditId The unique identifier of the partner (website_id).
+	 * @param {string} auditId The unique identifier of the audit (website_id).
 	 * @param {Object} [options] Optional configuration for the fetch operation.
 	 * @param {number} [options.batchSize=100] Number of items to fetch per request.
 	 * @param {number} [options.delayMs=0] Optional delay in milliseconds between paginated requests.

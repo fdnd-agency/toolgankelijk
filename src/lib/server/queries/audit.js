@@ -1,4 +1,4 @@
-// Partner & website related queries
+// Audit & website related queries
 
 // sort is a Directus field name, a leading "-" sorts descending (e.g. "title" or "-title")
 export default function getQueryAudits(limit = 20, offset = 0, sort = 'title') {

@@ -18,7 +18,7 @@
 
 	// overview
 	let overview = $derived(data.websites?.website);
-	let partners = $derived(data.auditsData || []);
+	let audits = $derived(data.auditsData || []);
 	let principles = $derived(data.websites?.principles || []);
 	let currentUrls = $derived(overview?.urls ?? []);
 
@@ -56,7 +56,7 @@
 		<Card {website} {overview} {params} {principles} isUrl={true} />
 	{/each}
 
-	<!-- this is the pagnation of the url/partners -->
+	<!-- this is the pagnation of the url/audits -->
 	{#if totalUrls > first}
 		<Pages amount={totalUrls} perPage={first} {currentPage} />
 	{/if}
