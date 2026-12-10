@@ -3,6 +3,7 @@
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/components/organisms/Header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
+	import TrainTransition from '$lib/components/organisms/TrainTransition.svelte';
 
 	// give the variables to the pages
 	let { data, children } = $props();
@@ -31,17 +32,10 @@
 	// the subheader (heading, breadcrumbs, filters) only belongs to the audit pages
 	let showSubHeader = $derived($page.url.pathname.startsWith('/audits'));
 
-	//
-	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+	// page transition: a train drives over the screen (animated with GSAP)
+	let trainTransition;
 
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
-	});
+	onNavigate((navigation) => trainTransition?.transition(navigation));
 </script>
 
 <Header />
@@ -62,3 +56,5 @@
 <main id="main" tabindex="-1">
 	{@render children?.()}
 </main>
+
+<TrainTransition bind:this={trainTransition} />
