@@ -100,7 +100,7 @@
 				z-index: -1;
 				pointer-events: none;
 				background:
-					url('/creepy-face.png') center / 40% no-repeat,
+					url('/creepy-face.webp') center / 40% no-repeat,
 					#050202;
 				animation: eyes-grow linear both;
 				animation-timeline: scroll(root);

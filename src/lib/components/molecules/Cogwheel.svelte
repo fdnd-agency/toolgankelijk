@@ -1,11 +1,11 @@
 <div class="shaft">
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.png" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
 </div>
 
 <style>
