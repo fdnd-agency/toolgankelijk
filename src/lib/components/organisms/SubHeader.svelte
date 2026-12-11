@@ -1,7 +1,8 @@
 <script>
 	import { page } from '$app/stores';
 	import AddButton from '$lib/components/atoms/AddButton.svelte';
-	import BreadCrumbs from '$lib/components/molecules/FilterBreadCrumbs.svelte';
+	import BreadCrumbs from '$lib/components/molecules/BreadCrumbs.svelte';
+	import FilterBreadCrumbs from '$lib/components/molecules/FilterBreadCrumbs.svelte';
 	import FilterForm from '$lib/components/molecules/FilterForm.svelte';
 	import Heading from '$lib/components/atoms/Heading.svelte';
 	import Search from '$lib/components/atoms/Search.svelte';
@@ -30,6 +31,8 @@
 
 <div class="subheader-container">
 	<section class="subheader-layout">
+		<BreadCrumbs {params} {partners} {websites} {principles} />
+
 		<Heading {heading}/>
 
 		{#if showTopSubHeader}
@@ -39,7 +42,7 @@
 		{/if}
 
 		{#if user && user.isEmailVerified}
-			<BreadCrumbs {params} {partners} {websites} {principles} />
+			<FilterBreadCrumbs {params} {partners} {websites} {principles} />
 		{/if}
 
 		<FilterForm {filters} />
@@ -56,7 +59,8 @@
 		margin-inline: var(--margin-page-inline);
 		margin-block: 2% 5%;
 		display: grid;
-		grid-template-areas: 
+		grid-template-areas:
+		'crumbs'
 		'heading'
 		'addbtn'
 		'breadcr'
@@ -70,6 +74,7 @@
 		.subheader-layout {
 			grid-template-columns: 1fr auto auto;
 			grid-template-areas:
+				'crumbs  crumbs  crumbs'
 				'heading addbtn  search'
 				'breadcr filter  filter';
 		}
