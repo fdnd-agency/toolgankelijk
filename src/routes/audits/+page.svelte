@@ -7,6 +7,7 @@
 	import NavButton from '$lib/components/molecules/navButton.svelte';
 	import FormOverlay from '$lib/components/organisms/FormOverlay.svelte';
 	import AddForm from '$lib/components/molecules/AddForm.svelte';
+	import AuditTitle from '$lib/components/atoms/AuditTitle.svelte'
 
 	let { data, form } = $props();
 
@@ -66,7 +67,7 @@
 
 <div class="card-main">
 	<section class="card-container">
-		<h2 class="omen">Durf jij te auditen?</h2>
+		<AuditTitle />
 		{#each data.websites as website}
 			<Card {website} {principles} isUrl={false} />
 		{/each}
@@ -99,15 +100,13 @@
 				inset: 0;
 				z-index: -1;
 				pointer-events: none;
-				background:
-					url('/creepy-face.webp') center / 40% no-repeat,
-					#050202;
-				animation: eyes-grow linear both;
+				background: url('/creepy-face.webp') center / 40% no-repeat,#050202;
+				animation: --eyes-grow linear both;
 				animation-timeline: scroll(root);
 				animation-range: 0 500px;
 			}
 
-			@keyframes -global-eyes-grow {
+			@keyframes --eyes-grow {
 				from {
 					scale: 1;
 					filter: brightness(0.4);
@@ -202,38 +201,6 @@
 		to {
 			transform: translateX(30vh);
 			opacity: 0;
-		}
-	}
-
-	.omen {
-		margin-block: 2em 1em;
-		text-align: center;
-		grid-column: 1/-1;
-		font:
-			clamp(2rem, 6vw, 4rem) 'IM Fell English SC',
-			Georgia,
-			serif;
-		color: #e8bd7a;
-		text-shadow:
-			0 0 15px #c1121f,
-			3px 3px 0 #3a0206;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.omen {
-			animation: flicker 5s step-end infinite;
-		}
-	}
-
-	@keyframes flicker {
-		92% {
-			opacity: 0.4;
-		}
-		94% {
-			opacity: 1;
-		}
-		97% {
-			opacity: 0.6;
 		}
 	}
 </style>

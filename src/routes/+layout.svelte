@@ -3,7 +3,7 @@
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/components/organisms/Header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
-	import Cogwheel from '$lib/components/molecules/Cogwheel.svelte';
+	import Cogwheel from '$lib/components/molecules/Cogwheels.svelte';
 
 	// give the variables to the pages
 	let { data, children } = $props();
