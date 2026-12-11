@@ -21,24 +21,24 @@
 
 	// typeconfig is a variable given with onclick function of the button
 	const typeConfig = {
-		addPartner: {
-			title: 'Partner toevoegen',
-			action: '/api/addPartner',
+		addAudit: {
+			title: 'Audit toevoegen',
+			action: '/api/addAudit',
 			tip: 'Voeg een bestaande website toe.',
 			btn: 'Toevoegen',
 			type: 0
 		},
-		editPartner: {
-			title: 'Partner bewerken',
-			action: '/api/editPartner',
+		editAudit: {
+			title: 'Audit bewerken',
+			action: '/api/editAudit',
 			tip: null,
 			btn: 'Bewerken',
 			type: 0
 		},
-		deletePartner: {
-			title: 'Partner verwijderen',
-			action: '/api/deletePartner',
-			tip: 'Deze partner wordt permanent verwijderd.',
+		deleteAudit: {
+			title: 'Audit verwijderen',
+			action: '/api/deleteAudit',
+			tip: 'Deze audit wordt permanent verwijderd.',
 			btn: 'Verwijderen',
 			type: 0
 		},
@@ -69,11 +69,11 @@
 	const config = $derived(typeConfig[isType] || {});
 
 	const showTextFields = $derived(
-		['addUrl', 'addPartner', 'editUrl', 'editPartner'].includes(isType)
+		['addUrl', 'addAudit', 'editUrl', 'editAudit'].includes(isType)
 	);
 
-	const isEdit = $derived(isType === 'editUrl' || isType === 'editPartner');
-	const isDelete = $derived(isType === 'deleteUrl' || isType === 'deletePartner');
+	const isEdit = $derived(isType === 'editUrl' || isType === 'editAudit');
+	const isDelete = $derived(isType === 'deleteUrl' || isType === 'deleteAudit');
 
 	export function open() {
 		dialog?.showModal();
@@ -254,7 +254,7 @@
 
 					<div class="form-checkbox">
 						<input id="sitemap" name="sitemap" type="checkbox" />
-						<label for="sitemap">Sitemap ophalen van deze partner?</label>
+						<label for="sitemap">Sitemap ophalen van deze website?</label>
 					</div>
 				{/if}
 

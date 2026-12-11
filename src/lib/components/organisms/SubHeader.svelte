@@ -9,21 +9,21 @@
 	let {
 		params,
 		user,
-		partners = [],
+		audits = [],
 		websites = [],
 		principles = [],
 		heading,
 		filters = []
 	} = $props();
 
-	// inside a partner you add a url, otherwise you add a partner
+	// inside an audit you add a url, otherwise you add an audit
 	let addHref = $derived(params?.auditUID ? `/audits/${params.auditUID}?add` : '/audits?add');
 	let addLabel = $derived(params?.auditUID ? 'Url toevoegen' : 'Partner toevoegen');
 	// tell the user what the search bar filters on this page
 	let searchPlaceholder = $derived(params?.auditUID ? 'Zoek naar url...' : 'Zoek naar audit...');
 	let searchLabel = $derived(params?.auditUID ? "Zoek naar url's" : 'Zoek naar audits');
 
-	// routes where the search bar and add partner button are shown
+	// routes where the search bar and add audit button are shown
 	const topSubHeader = ['/audits', '/audits/[auditUID]'];
 	let showTopSubHeader = $derived(topSubHeader.includes($page.route.id));
 </script>
@@ -39,7 +39,7 @@
 		{/if}
 
 		{#if user && user.isEmailVerified}
-			<BreadCrumbs {params} {partners} {websites} {principles} />
+			<BreadCrumbs {params} {audits} {websites} {principles} />
 		{/if}
 
 		<FilterForm {filters} />

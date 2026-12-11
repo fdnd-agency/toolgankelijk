@@ -1,21 +1,21 @@
 /**
- * Tests for the PartnerRepository class.
+ * Tests for the AuditRepository class.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { PartnerRepository } from '$lib/server/repositories/partnerRepository.js';
+import { AuditRepository } from '$lib/server/repositories/auditRepository.js';
 import { RepositoryError } from '$lib/server/repositories/baseRepository.js';
 
-describe('PartnerRepository', () => {
+describe('AuditRepository', () => {
 	let client;
 	let repository;
 
 	beforeEach(() => {
 		vi.clearAllMocks();
 		client = { query: vi.fn() };
-		repository = new PartnerRepository({ client });
+		repository = new AuditRepository({ client });
 	});
 
-	describe('listPartners', () => {
+	describe('listAudits', () => {
 		it('returns websites, count, and normalized principles', async () => {
 			const websites = [{ id: 'w1', title: 'Site' }];
 			client.query.mockResolvedValue({
@@ -37,7 +37,7 @@ describe('PartnerRepository', () => {
 				]
 			});
 
-			const result = await repository.listPartners({ limit: 10, offset: 0 });
+			const result = await repository.listAudits({ limit: 10, offset: 0 });
 
 			expect(result.websites).toEqual(websites);
 			expect(result.totalWebsites).toBe(5);
@@ -52,7 +52,7 @@ describe('PartnerRepository', () => {
 			const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
 			client.query.mockRejectedValue(new Error());
 
-			await expect(repository.listPartners()).rejects.toThrow(RepositoryError);
+			await expect(repository.listAudits()).rejects.toThrow(RepositoryError);
 			spy.mockRestore();
 		});
 	});
@@ -85,8 +85,8 @@ describe('PartnerRepository', () => {
 			spy.mockRestore();
 		});
 	});
-	describe('createPartner', () => {
-		it('maps create payload to PartnerWebsite', async () => {
+	describe('createAudit', () => {
+		it('maps create payload to AuditWebsite', async () => {
 			client.query.mockResolvedValue({
 				create_toolgankelijk_website_item: {
 					id: 'w1',
@@ -96,7 +96,7 @@ describe('PartnerRepository', () => {
 				}
 			});
 
-			const result = await repository.createPartner({
+			const result = await repository.createAudit({
 				name: 'T',
 				url: 'https://h',
 				slug: 's'
@@ -115,7 +115,7 @@ describe('PartnerRepository', () => {
 			client.query.mockRejectedValue(new Error());
 
 			await expect(
-				repository.createPartner({
+				repository.createAudit({
 					name: 'T',
 					url: 'https://h',
 					slug: 's'
@@ -125,13 +125,13 @@ describe('PartnerRepository', () => {
 		});
 	});
 
-	describe('updatePartnerById', () => {
-		it('returns partner with title/homepage from arguments', async () => {
+	describe('updateAuditById', () => {
+		it('returns audit with title/homepage from arguments', async () => {
 			client.query.mockResolvedValue({
 				update_toolgankelijk_website_item: { id: 'w1' }
 			});
 
-			const result = await repository.updatePartnerById({
+			const result = await repository.updateAuditById({
 				id: 'w1',
 				name: 'New',
 				url: 'https://n',
@@ -151,7 +151,7 @@ describe('PartnerRepository', () => {
 			client.query.mockRejectedValue(new Error());
 
 			await expect(
-				repository.updatePartnerById({
+				repository.updateAuditById({
 					id: 'w1',
 					name: 'N',
 					url: 'https://n',
@@ -162,13 +162,13 @@ describe('PartnerRepository', () => {
 		});
 	});
 
-	describe('deletePartnerById', () => {
+	describe('deleteAuditById', () => {
 		it('returns deleted id', async () => {
 			client.query.mockResolvedValue({
 				delete_toolgankelijk_website_item: { id: 'w1' }
 			});
 
-			await expect(repository.deletePartnerById('w1')).resolves.toEqual({ id: 'w1' });
+			await expect(repository.deleteAuditById('w1')).resolves.toEqual({ id: 'w1' });
 		});
 
 		it('returns null when delete row missing', async () => {
@@ -176,14 +176,14 @@ describe('PartnerRepository', () => {
 				delete_toolgankelijk_website_item: null
 			});
 
-			await expect(repository.deletePartnerById('w1')).resolves.toBeNull();
+			await expect(repository.deleteAuditById('w1')).resolves.toBeNull();
 		});
 
 		it('throws RepositoryError on error', async () => {
 			const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
 			client.query.mockRejectedValue(new Error());
 
-			await expect(repository.deletePartnerById('w1')).rejects.toThrow(RepositoryError);
+			await expect(repository.deleteAuditById('w1')).rejects.toThrow(RepositoryError);
 			spy.mockRestore();
 		});
 	});

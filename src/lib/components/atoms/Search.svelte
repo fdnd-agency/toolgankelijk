@@ -7,7 +7,7 @@
 
 	let input = $state();
 
-	function submitPartner() {
+	function submitSearch() {
 		let websites = document.querySelectorAll('.website');
 
 		websites.forEach((website) => {

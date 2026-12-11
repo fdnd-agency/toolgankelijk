@@ -12,13 +12,13 @@
     │       │   ├── [urlUID]/
     │       │   │   └── [principleUID]
     │       │   └── addUrl
-    │       ├── addPartner
+    │       ├── addAudit
     │       ├── api/
-    │       │   ├── addPartner
+    │       │   ├── addAudit
     │       │   ├── addUrl
-    │       │   ├── deletePartner
+    │       │   ├── deleteAudit
     │       │   ├── deleteUrl
-    │       │   ├── editPartner
+    │       │   ├── editAudit
     │       │   ├── editUrl
     │       │   └── startAudit
     │       ├── info
