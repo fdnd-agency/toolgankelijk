@@ -54,7 +54,7 @@
 
 	.subheader-layout{
 		margin-inline: var(--margin-page-inline);
-		margin-block: 2% 5%;
+		margin-block: max(.5em, 2%) 5%;
 		display: grid;
 		grid-template-areas:
 		'crumbs'
