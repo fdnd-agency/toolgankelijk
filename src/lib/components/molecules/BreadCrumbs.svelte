@@ -10,7 +10,7 @@
 
 	// build the trail step by step, the last item is the current page
 	let crumbs = $derived([
-		{ label: 'Home', href: '/audits' },
+		{ label: 'Audits', href: '/audits' },
 		...(params.auditUID
 			? [{ label: partner?.title ?? params.auditUID, href: `/audits/${params.auditUID}` }]
 			: []),
