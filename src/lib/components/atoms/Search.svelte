@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Icon from '$lib/components/atoms/icon.svelte';
 
-	let { placeholderProp } = $props();
+	let { placeholderProp = 'Zoeken', labelProp = 'Zoeken' } = $props();
 
 	let input = $state();
 
@@ -25,8 +25,9 @@
 </script>
 
 <form class="form-off" oninput={submitPartner}>
-	<input type="search" id="partner-search" placeholder="Zoeken..." bind:value={input} />
-	<button>
+	<label for="partner-search" class="visually-hidden">{labelProp}</label>
+	<input type="search" id="partner-search" placeholder={placeholderProp} bind:value={input} />
+	<button aria-label="Zoeken">
 		<Icon showIcon={true} iconName="search" size="small"/>
 	</button>
 </form>
@@ -36,7 +37,6 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--gap-medium);
 		font-weight: 600;
 		grid-area: search;
 		border: 2px solid var(--color-neutral-black);
@@ -54,11 +54,14 @@
 		display: none;
 	}
 
-	label {
-		position: relative;
-		align-items: center;
-		left: 7em;
-		opacity: 0.3;
+	/* hidden on screen but still read by screen readers */
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	input {
@@ -66,9 +69,9 @@
 		border: none;
 		color: var(--color-neutral-black);
 		font-size: 1em;
-		font-weight: 600;
 		height: 100%;
 		background: transparent;
+		width: 100%;
 	}
 
 	input::placeholder {
@@ -83,6 +86,19 @@
 
 	input:focus-visible {
 		outline: none;
+	}
+
+	/* replace the browser's default clear button with the cross icon from the icon set (Chrome, Edge, Safari) */
+	input::-webkit-search-cancel-button {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 1em;
+		height: 1em;
+		background-color: var(--color-neutral-black);
+		--cross-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M23.8334 23.8334L7.16675 7.16675M23.8334 7.16675L7.16675 23.8334' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+		-webkit-mask: var(--cross-icon) no-repeat center / contain;
+		mask: var(--cross-icon) no-repeat center / contain;
+		cursor: pointer;
 	}
 
 	button{
