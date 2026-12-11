@@ -18,7 +18,10 @@
 
 	// inside an audit you add a url, otherwise you add an audit
 	let addHref = $derived(params?.auditUID ? `/audits/${params.auditUID}?add` : '/audits?add');
-	let addLabel = $derived(params?.auditUID ? 'Url toevoegen' : 'Audit toevoegen');
+	let addLabel = $derived(params?.auditUID ? 'Url toevoegen' : 'Partner toevoegen');
+	// tell the user what the search bar filters on this page
+	let searchPlaceholder = $derived(params?.auditUID ? 'Zoek naar url...' : 'Zoek naar audit...');
+	let searchLabel = $derived(params?.auditUID ? "Zoek naar url's" : 'Zoek naar audits');
 
 	// routes where the search bar and add audit button are shown
 	const topSubHeader = ['/audits', '/audits/[auditUID]'];
@@ -32,7 +35,7 @@
 		{#if showTopSubHeader}
 			<AddButton href={addHref} label={addLabel}/>
 
-			<Search/>
+			<Search placeholderProp={searchPlaceholder} labelProp={searchLabel}/>
 		{/if}
 
 		{#if user && user.isEmailVerified}
