@@ -1,5 +1,5 @@
 <script>
-	// server-side form to add a partner or url, posts to the given form action of the current page
+	// server-side form to add an audit or url, posts to the given form action of the current page
 	import { enhance } from '$app/forms';
 	import { replaceState } from '$app/navigation';
 

@@ -1,4 +1,4 @@
-import { partnerRepository, urlRepository } from '$lib/server/index.js';
+import { auditRepository, urlRepository } from '$lib/server/index.js';
 import { SSEService } from '$lib/server/SSE.js';
 import { delay } from '$lib/utils/delay.js';
 import {
@@ -11,11 +11,11 @@ import {
 
 export async function POST({ request }) {
 	const form = await request.formData();
+	const id = form.get('id');
 	const name = form.get('name');
+	const slug = name.toLowerCase();
 	const rawUrl = form.get('url');
 	const toggle = form.get('sitemap') === 'on';
-	const slug = name.toLowerCase().replace(/\s+/g, '-');
-	const id = form.get('id') || null;
 	const sitemapPaths = [
 		'sitemap.xml',
 		'sitemap_index.xml',
@@ -39,7 +39,8 @@ export async function POST({ request }) {
 		};
 
 		try {
-			await pushProgressUpdateToClient({ status: 'Partner data verwerkt.', type: 'done' });
+			await pushProgressUpdateToClient({ status: 'Audit bijwerken gestart', type: 'done' });
+			await delay(500);
 
 			let url = rawUrl;
 			let urls = [];
@@ -52,28 +53,33 @@ export async function POST({ request }) {
 					sitemapUrls.length > 0 ? sitemapUrls : await crawlUrls(url, pushProgressUpdateToClient);
 			}
 
-			if (!id) {
-				await partnerRepository.createPartner({ name, url, slug, totalUrls: urls.length });
-				await pushProgressUpdateToClient({ status: 'Partner toegevoegd', type: 'done' });
-				await delay(1000);
-			} else {
-				await pushProgressUpdateToClient({ status: 'Partner bestaat al', type: 'warning' });
-				await delay(1000);
-			}
+			await pushProgressUpdateToClient({ status: 'Audit data verwerkt.', type: 'done' });
 
 			if (toggle && urls.length) {
 				const { total } = await processUrls(urls, slug, pushProgressUpdateToClient);
-				await delay(1000);
+				await delay(500);
 				for (const urlEntry of urls) {
 					const path = new URL(urlEntry).pathname;
 					const urlSlug = (slug + path).replace(/\//g, '-');
-					await urlRepository.createEmptyCheckForUrl({ websiteSlug: slug, urlSlug });
+					const checkId = await urlRepository.getFirstCheck({ websiteSlug: slug, urlSlug });
+					if (!checkId) {
+						await urlRepository.createEmptyCheckForUrl({ websiteSlug: slug, urlSlug });
+						await pushProgressUpdateToClient({
+							status: `Check aangemaakt voor ${urlEntry}`,
+							type: 'done'
+						});
+					} else {
+						await pushProgressUpdateToClient({
+							status: `Check bestaat al voor ${urlEntry}`,
+							type: 'warning'
+						});
+					}
+					await delay(1000);
 				}
-
-				await pushProgressUpdateToClient({ status: 'Partner bijgewerkt', type: 'done' });
-				await delay(1000);
-				await pushProgressUpdateToClient({ status: 'Alle urls zijn toegevoegd', type: 'done' });
+				await pushProgressUpdateToClient({ status: 'Alle urls zijn toegevoegd.', type: 'done' });
 			}
+			await auditRepository.updateAuditById({ id, name, url, slug });
+			await pushProgressUpdateToClient({ status: 'Audit bijgewerkt', type: 'done' });
 		} catch (error) {
 			SSEService.pushError(session, error);
 		}

@@ -7,14 +7,14 @@
 		<title>Toolboard {heading.title} {heading.url}</title>
 		<meta
 			name="description"
-			content="Toolboard met overzicht van alle principes voor url: {heading.url}. Van partner: {heading.title}."
+			content="Toolboard met overzicht van alle principes voor url: {heading.url}. Van audit: {heading.title}."
 		/>
 	{:else if heading.homepage}
 		<title>Urls van {heading.title}</title>
-		<meta name="description" content="Overzicht van alle urls van partner: {heading.title}." />
+		<meta name="description" content="Overzicht van alle urls van audit: {heading.title}." />
 	{:else}
-		<title>Partneroverzicht</title>
-		<meta name="description" content="Overzicht van alle Vervoerregio Amsterdam partners." />
+		<title>Auditoverzicht</title>
+		<meta name="description" content="Overzicht van al je audits." />
 	{/if}
 </svelte:head>
 

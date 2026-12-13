@@ -15,7 +15,7 @@ vi.mock('$app/stores', () => ({
 
 const props = {
     params: {},
-    partners: { websites: [] },
+    audits: { websites: [] },
     websites: { urls: [] },
     principles: []
 };

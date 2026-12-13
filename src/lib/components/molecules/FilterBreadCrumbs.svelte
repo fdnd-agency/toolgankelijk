@@ -1,5 +1,5 @@
 <script>
-	// breadcrumbs to choose a partner, url and principle
+	// breadcrumbs to choose an audit, url and principle
 	// every level is a GET form to /navigate, which redirects to the chosen page (works without JavaScript)
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -7,7 +7,7 @@
 	import SelectField from '$lib/components/atoms/SelectField.svelte';
 	import Icon from '$lib/components/atoms/icon.svelte';
 
-	let { params = {}, partners = [], websites = [], principles = [] } = $props();
+	let { params = {}, audits = [], websites = [], principles = [] } = $props();
 
 	// enhancement: once JavaScript runs, a choice navigates right away and the "Ga" buttons disappear
 	let enhanced = $state(false);
@@ -23,10 +23,10 @@
 		goto(breadcrumbPath(formData));
 	}
 
-	let partnerList = $derived(Array.isArray(partners) ? partners : partners?.websites || []);
+	let auditList = $derived(Array.isArray(audits) ? audits : audits?.websites || []);
 
-	let selectedPartner = $derived(
-		params.auditUID ? partnerList.find(({ slug }) => slug === params.auditUID) : null
+	let selectedAudit = $derived(
+		params.auditUID ? auditList.find(({ slug }) => slug === params.auditUID) : null
 	);
 
 	let selectedUrl = $derived(
@@ -34,10 +34,10 @@
 	);
 
 	// the first option of every select goes back to the overview of that level
-	let partnerOptions = $derived([
-		{ value: '', label: 'Partners overzicht' },
-		...partnerList
-			.filter((partner) => partner?.slug)
+	let auditOptions = $derived([
+		{ value: '', label: 'Audits overzicht' },
+		...auditList
+			.filter((audit) => audit?.slug)
 			.map(({ slug, title }) => ({ value: slug, label: title }))
 	]);
 
@@ -63,18 +63,18 @@
 
 <form method="GET" action="/navigate" onchange={handleChange} popover="auto" id="filter-menu">
 	<SelectField
-		id="breadcrumb-partner"
-		name="partner"
-		label="Kies een partner"
+		id="breadcrumb-audit"
+		name="audit"
+		label="Kies een audit"
 		hideLabel={true}
-		options={partnerOptions}
+		options={auditOptions}
 		value={params.auditUID ?? ''}
 	/>
 	{#if !enhanced}
-		<button type="submit" name="level" value="partner">Ga</button>
+		<button type="submit" name="level" value="audit">Ga</button>
 	{/if}
 
-	{#if selectedPartner && websites.length > 0}
+	{#if selectedAudit && websites.length > 0}
 		<SelectField
 			id="breadcrumb-url"
 			name="url"

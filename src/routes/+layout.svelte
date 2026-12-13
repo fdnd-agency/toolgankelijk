@@ -15,15 +15,13 @@
 
 	let websites = $derived(data.websitesData || []);
 	let principles = $derived(data.principlesData?.principles || []);
-	let partners = $derived(data.partnersData || []);
-
-	let isPartnerPage = $derived(!!$page.params.partner || !!$page.params.slug);
+	let audits = $derived(data.auditsData || []);
 
 	let heading = $derived({
 		title:
 			data.urlData?.url?.website?.title ??
 			data.websitesData?.website?.title ??
-			($page.route.id === '/audits' ? 'Partners' : ''),
+			($page.route.id === '/audits' ? 'Audits' : ''),
 		homepage: data.urlData?.url?.url ?? '',
 		url: data.urlData?.url?.slug ?? ''
 	});
@@ -49,7 +47,7 @@
 {#if showSubHeader}
 	<SubHeader
 		{params}
-		{partners}
+		{audits}
 		websites={websitesArray}
 		{principles}
 		{heading}
