@@ -1,11 +1,11 @@
 <div class="shaft">
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
-	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" />
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
+	<img src="/cogwheel.webp" alt="" class="cogwheel" width="100" height="100"/>
 </div>
 
 <style>
@@ -23,6 +23,7 @@
 
 	.cogwheel {
 		position: absolute;
+		height: auto;
 
 		@supports (animation-timeline: scroll()) {
 			@media (prefers-reduced-motion: no-preference) {
