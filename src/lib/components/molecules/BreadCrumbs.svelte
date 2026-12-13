@@ -81,7 +81,7 @@
 
 	a:focus-visible {
 		outline: 2px solid currentColor;
-		outline-offset: 6px;
+		outline-offset: 4px;
 		border-radius: var(--border-radius-s);
 	}
 </style>
