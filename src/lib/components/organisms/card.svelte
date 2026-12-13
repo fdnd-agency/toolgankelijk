@@ -233,6 +233,7 @@
 				position: relative;
 				transform: perspective(1000px) rotateY(180deg);
 				transform-style: preserve-3d;
+				backface-visibility: hidden;
 				animation: --card-flip linear forwards;
 				animation-timeline: view(500px 100px);
 			}
@@ -274,7 +275,7 @@
 		flex-direction: column;
 		justify-content: space-around;
 		gap: 1em;
-		width: 100%;
+		min-width: 0;
 	}
 
 	article:hover {
@@ -283,9 +284,9 @@
 	}
 
 	.card-title {
-		font-size: 36px;
+		font-size: clamp(1.25rem, 6cqi, 36px);
+		overflow-wrap: anywhere;
 		max-width: 20ch;
-		overflow: hidden;
 		text-overflow: ellipsis;
 		color: var(--color-neutral-black);
 		margin-left: 0.5em;
