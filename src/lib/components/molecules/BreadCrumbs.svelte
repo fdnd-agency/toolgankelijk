@@ -66,6 +66,12 @@
 	a {
 		color: inherit;
 		text-decoration: none;
+		display: inline-block;
+		transition: scale .1s;
+
+		&:active {
+			scale: .95;
+		}
 	}
 
 	a:hover,
