@@ -31,7 +31,7 @@
 
 <div class="subheader-container">
 	<section class="subheader-layout">
-		<BreadCrumbs {params} {partners} {websites} {principles} />
+		<BreadCrumbs {params} {audits} {websites} {principles} />
 
 		<Heading {heading}/>
 
@@ -42,7 +42,7 @@
 		{/if}
 
 		{#if user && user.isEmailVerified}
-			<BreadCrumbs {params} {audits} {websites} {principles} />
+			<FilterBreadCrumbs {params} {audits} {websites} {principles} />
 		{/if}
 
 		<FilterForm {filters} />

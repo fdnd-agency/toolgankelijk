@@ -1,10 +1,10 @@
 <script>
-	// breadcrumb trail above the subheader title: Home / partner / url / principle
-	let { params = {}, partners = [], websites = [], principles = [] } = $props();
+	// breadcrumb trail above the subheader title: Audits / audit / url / principle
+	let { params = {}, audits = [], websites = [], principles = [] } = $props();
 
-	let partnerList = $derived(Array.isArray(partners) ? partners : partners?.websites || []);
+	let auditList = $derived(Array.isArray(audits) ? audits : audits?.websites || []);
 
-	let partner = $derived(partnerList.find((item) => item?.slug === params.auditUID));
+	let audit = $derived(auditList.find((item) => item?.slug === params.auditUID));
 	let url = $derived((websites || []).find((item) => item?.slug === params.urlUID));
 	let principle = $derived((principles || []).find((item) => item?.slug === params.principleUID));
 
@@ -12,7 +12,7 @@
 	let crumbs = $derived([
 		{ label: 'Audits', href: '/audits' },
 		...(params.auditUID
-			? [{ label: partner?.title ?? params.auditUID, href: `/audits/${params.auditUID}` }]
+			? [{ label: audit?.title ?? params.auditUID, href: `/audits/${params.auditUID}` }]
 			: []),
 		...(params.urlUID
 			? [{ label: url?.name ?? params.urlUID, href: `/audits/${params.auditUID}/${params.urlUID}` }]
