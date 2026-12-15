@@ -194,7 +194,28 @@
 	}
 
 	.hamburger {
+		margin-left: auto;
 		color: var(--color-neutral-white);
+
+		@container header (min-width: 700px) {
+        	display: none;
+    	}
+
+
+		@media (pointer: fine) {
+			&:hover {
+				outline: 2px solid currentColor;
+			}
+		}
+
+		&:active {
+			scale: 0.95;
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			transition: none;
+		}
 	}
 
 	.header {
