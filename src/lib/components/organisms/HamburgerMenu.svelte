@@ -108,15 +108,6 @@
 
 		.hamburger-menu {
 			display: none;
-
-			@media (prefers-reduced-motion: no-preference) {
-				clip-path: inset(0 0 100% 0);
-				transition:
-					clip-path 0.3s ease,
-					/* Animate hiding the popover */
-					display 0.3s allow-discrete,
-					overlay 0.3s allow-discrete;
-			}
 		}
 
 		.hamburger-menu:popover-open {
@@ -135,6 +126,7 @@
 
 			@media (prefers-reduced-motion: no-preference) {
 				clip-path: inset(0);
+				transition: clip-path 0.3s ease;
 
 				@starting-style {
 					clip-path: inset(0 0 100% 0);
