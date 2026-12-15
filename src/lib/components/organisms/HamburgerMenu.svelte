@@ -79,6 +79,7 @@
 				outline: 3px solid var(--color-primary);
 				outline-offset: -4px;
 				transition: none;
+				border-radius: var(--border-radius-m);
 			}
 		}
 
