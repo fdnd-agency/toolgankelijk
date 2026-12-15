@@ -11,6 +11,7 @@
 	import AuditsIcon from '$lib/components/atoms/icons/AuditsIcon.svelte';
 	import BulbIcon from '$lib/components/atoms/icons/bulbIcon.svelte';
 	import CheckIcon from '$lib/components/atoms/icons/checkIcon.svelte';
+	import ChevronIcon from '$lib/components/atoms/icons/ChevronIcon.svelte';
 	import CrossIcon from '$lib/components/atoms/icons/crossIcon.svelte';
 	import DeleteIcon from '$lib/components/atoms/icons/deleteIcon.svelte';
 	import EditIcon from '$lib/components/atoms/icons/editIcon.svelte';
@@ -32,6 +33,7 @@
 		audits: AuditsIcon,
 		bulb: BulbIcon,
 		check: CheckIcon,
+		chevron: ChevronIcon,
 		cross: CrossIcon,
 		delete: DeleteIcon,
 		edit: EditIcon,
