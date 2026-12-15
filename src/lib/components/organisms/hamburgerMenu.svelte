@@ -2,81 +2,45 @@
 	// page checking the active page
 	import { page } from '$app/stores';
 	import NavButton from '../molecules/navButton.svelte';
+	import Icon from '$lib/components/atoms/icon.svelte';
+	import { links } from '$lib/links.js';
 
-	// target funcition naming the mobile-nav-manu
 	const menuId = 'mobile-nav-menu';
+
+	// true while the menu is open, used to swap the button icon and label
+	let open = $state(false);
+
+	// updates `open` whenever the menu opens or closes
+	function updateOpenState(event) {
+		open = event.newState === 'open';
+	}
+
+	// closes the hamburgermenu when a link is clicked
+	function closeMenu() {
+		document.getElementById(menuId)?.hidePopover();
+	}
 </script>
 
-<div class="hamburger-wrapper">
-	<NavButton
-		target={menuId}
-		aria="open menu"
-		showIcon={true}
-		iconName="menu"
-		variant="secondary"
-		effect="hamburger"
-		size="small"
-	/>
-</div>
+<!-- the aria-label and icon follow the menu state -->
+<NavButton
+	target={menuId}
+	aria={open ? 'Sluit menu' : 'Open menu'}
+	showIcon={true}
+	iconName={open ? 'cross' : 'menu'}
+	variant="secondary"
+	effect="hamburger"
+	size="small"
+/>
 
-<!-- popover function PE -->
-<div popover="auto" id={menuId} class="hamburger-menu">
-	<div class="menu-header">
-		<NavButton
-			target={menuId}
-			action="hide"
-			aria="close menu"
-			showIcon={true}
-			iconName="cross"
-			variant="primary"
-			size="small"
-		/>
-	</div>
-
-	<nav>
-		<NavButton
-			href="/"
-			target={menuId}
-			action="hide"
-			size="large"
-			showIcon={true}
-			iconName="home"
-			variant="primary"
-			effect="full"
-			active={$page.url.pathname === '/' ? 'active' : ''}
-		>
-			<p>Home</p>
-		</NavButton>
-
-		<NavButton
-			href="/info"
-			target={menuId}
-			action="hide"
-			size="large"
-			showIcon={true}
-			iconName="info"
-			variant="primary"
-			effect="full"
-			active={$page.url.pathname === '/info' ? 'active' : ''}
-		>
-			<p>Info</p>
-		</NavButton>
-
-		<NavButton
-			href="/account"
-			target={menuId}
-			action="hide"
-			size="large"
-			showIcon={true}
-			iconName="account"
-			effect="full"
-			variant="primary"
-			active={$page.url.pathname === '/account' ? 'active' : ''}
-		>
-			<p>Account</p>
-		</NavButton>
-	</nav>
-</div>
+<nav popover="" id={menuId} class="hamburger-menu" ontoggle={updateOpenState}>
+	{#each links as link}
+		<a href={link.href} onclick={closeMenu} aria-current={$page.url.pathname === link.href ? 'page' : undefined}>
+			<Icon showIcon={true} iconName={link.iconName} size="small" />
+			<span>{link.label}</span>
+			<Icon showIcon={true} iconName="chevron" size="small" />
+		</a>
+	{/each}
+</nav>
 
 <style>
 	.hamburger-wrapper {
