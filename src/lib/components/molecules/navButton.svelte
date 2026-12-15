@@ -201,6 +201,9 @@
         	display: none;
     	}
 
+		@supports not selector(:popover-open) {
+        	display: none;
+    	}
 
 		@media (pointer: fine) {
 			&:hover {

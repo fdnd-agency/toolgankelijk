@@ -100,29 +100,83 @@
 		}
 	}
 
-
-	@starting-style {
-		.hamburger-menu:popover-open {
-			translate: 100% 0;
+	@supports selector(:popover-open) {
+		/* Turn off scrolling when the menu is open */
+		:global(body:has(.hamburger-menu:popover-open)) {
+			overflow: hidden;
 		}
-	}
 
-	.menu-header {
-		display: flex;
-		justify-content: flex-end;
-		margin-bottom: 2rem;
-	}
+		.hamburger-menu {
+			display: none;
 
-	nav {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		width: 100%;
-	}
+			@media (prefers-reduced-motion: no-preference) {
+				clip-path: inset(0 0 100% 0);
+				transition:
+					clip-path 0.3s ease,
+					/* Animate hiding the popover */
+					display 0.3s allow-discrete,
+					overlay 0.3s allow-discrete;
+			}
+		}
 
-	/* the background will have a backdrop to focus on the menu */
-	.hamburger-menu::backdrop {
-		background-color: var(--color-neutral-black);
-		opacity: 0.3;
+		.hamburger-menu:popover-open {
+			box-sizing: border-box;
+			position: fixed;
+			top: 15dvh;
+			display: grid;
+			align-content: start;
+			gap: 0;
+			overflow: auto;
+			border: none;
+			background: var(--color-primary-lightest);
+			width: 100%;
+			height: 85dvh;
+			padding: 0;
+
+			@media (prefers-reduced-motion: no-preference) {
+				clip-path: inset(0);
+
+				@starting-style {
+					clip-path: inset(0 0 100% 0);
+				}
+			}
+
+			a {
+				color: var(--color-primary-dark);
+				font-size: clamp(1.1em, 5dvw, 1.3em);
+				padding: 1em;
+				border-bottom: 2px solid var(--color-primary-light);
+				
+
+				@media (pointer: fine) {
+					&:hover:not(a[aria-current='page']) {
+						span,
+						:global(.icon:first-child svg){
+							translate: 0.5em 0;
+							transition: translate 0.1s ease;
+						}
+
+						&::after {
+							background: none;
+						}
+					}
+				}
+			}
+
+			a > :global(.icon:last-child svg) {
+				display: block;
+				margin-left: auto;
+			}
+
+			a::after {
+				inset: 0 auto 0 0;
+				width: clamp(5px, 2dvw, 10px);
+				height: auto;
+			}
+
+			a[aria-current='page']::after {
+				background: var(--color-primary);
+			}
+		}
 	}
 </style>
