@@ -1,3 +1,4 @@
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import Header from '$lib/components/organisms/Header.svelte';
@@ -28,11 +29,25 @@ describe('/header.svelte', () => {
     it('renders skip link and main navigation links', () => {
         render(Header, { props });
 
-        expect(screen.getByRole('link', { name: 'Ga direct naar de inhoud' })).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Audits' })).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Info' })).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Account' })).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: 'Ga direct naar de inhoud' })
+        ).toBeTruthy();
+
+        expect(
+            screen.getAllByRole('link', { name: 'Home' }).length
+        ).toBeGreaterThan(0);
+
+        expect(
+            screen.getAllByRole('link', { name: 'Audits' }).length
+        ).toBeGreaterThan(0);
+
+        expect(
+            screen.getAllByRole('link', { name: 'Info' }).length
+        ).toBeGreaterThan(0);
+
+        expect(
+            screen.getAllByRole('link', { name: 'Account' }).length
+        ).toBeGreaterThan(0);
     });
 
     it('marks the nav item for the current pathname with aria-current', () => {
@@ -40,14 +55,25 @@ describe('/header.svelte', () => {
 
         render(Header, { props });
 
-        const homeLink = screen.getByRole('link', { name: 'Home' });
-        const auditsLink = screen.getByRole('link', { name: 'Audits' });
-        const infoLink = screen.getByRole('link', { name: 'Info' });
-        const accountLink = screen.getByRole('link', { name: 'Account' });
+        const homeLinks = screen.getAllByRole('link', { name: 'Home' });
+        const auditsLinks = screen.getAllByRole('link', { name: 'Audits' });
+        const infoLinks = screen.getAllByRole('link', { name: 'Info' });
+        const accountLinks = screen.getAllByRole('link', { name: 'Account' });
 
-        expect(homeLink.getAttribute('aria-current')).toBeNull();
-        expect(auditsLink.getAttribute('aria-current')).toBeNull();
-        expect(infoLink.getAttribute('aria-current')).toBe('page');
-        expect(accountLink.getAttribute('aria-current')).toBeNull();
+        homeLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBeNull();
+        });
+
+        auditsLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBeNull();
+        });
+
+        infoLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBe('page');
+        });
+
+        accountLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBeNull();
+        });
     });
 });
