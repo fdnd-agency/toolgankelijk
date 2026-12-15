@@ -35,141 +35,153 @@
 <nav popover="auto" id={menuId} class="hamburger-menu" ontoggle={updateOpenState}>
 	{#each links as link}
 		<a href={link.href} onclick={closeMenu} aria-current={$page.url.pathname === link.href ? 'page' : undefined}>
-			<Icon showIcon={true} iconName={link.iconName} size="small" />
-			<span>{link.label}</span>
+			<span class="label">
+				<Icon showIcon={true} iconName={link.iconName} size="small" />
+				<span>{link.label}</span>
+			</span>
 			<Icon showIcon={true} iconName="chevron" size="small" />
 		</a>
 	{/each}
 </nav>
 
 <style>
-	.hamburger-menu {
-		display: flex;
-		gap: 0.5em 1.5em;
-		flex-wrap: wrap;
-		flex-basis: 100%;
-		padding: 1em;
+    .hamburger-menu {
+        display: flex;
+        flex-wrap: wrap;
+        flex-basis: 100%;
+        gap: 0.5em 1.5em;
+        padding: 1em;
 
-		@container header (min-width: 700px) {
-			display: none;
-		}
+        @container header (min-width: 700px) {
+            display: none;
+        }
 
-		a {
-			position: relative;
-			display: inline-flex;
-			align-items: center;
-			gap: 0.2em;
-			font-size: clamp(1.1em, 2dvw, 1.3em);
-			color: var(--color-neutral-white);
-			text-decoration: none;
-			transition: scale 0.1s;
+        a {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2em;
+            font-size: clamp(1.1em, 2dvw, 1.3em);
+            color: var(--color-neutral-white);
+            text-decoration: none;
 
-			@media (pointer: fine) {
-				&:hover::after {
-					background: currentColor;
-				}
-			}
+            @media (pointer: fine) {
+                &:hover::after {
+                    background: currentColor;
+                }
+            }
 
-			&:active span,
-			&:active :global(.icon svg) {
-				scale: 0.95;
-			}
+            &:active .label,
+            &:active > :global(.icon svg) {
+                scale: 0.95;
+            }
 
-			&:focus-visible {
-				outline: 3px solid var(--color-primary);
-				outline-offset: -4px;
-				transition: none;
-				border-radius: var(--border-radius-m);
-			}
-		}
+            &:focus-visible {
+                outline: 3px solid var(--color-primary);
+                outline-offset: -4px;
+                border-radius: var(--border-radius-m);
+            }
+        }
 
-		a > :global(.icon:last-child svg) {
-			display: none;
-		}
+        .label {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2em;
+			padding: 0.2em 0;
+			border-bottom: 2px solid transparent;
+			transition: border-color 0.1s ease;
+        }
 
-		a::after {
-			content: '';
-			position: absolute;
-			inset: 100% 0 auto;
-			height: 2px;
-			transition: background 0.1s ease;
-		}
+        a > :global(.icon:last-child svg) {
+            display: none;
+        }
 
-		a[aria-current='page']::after {
-			height: 3px;
-			background: currentColor;
-		}
-	}
+        a::after {
+            content: '';
+            position: absolute;
+            inset: 100% 0 auto;
+            height: 2px;
+            transition: background 0.1s ease;
+        }
 
-	@supports selector(:popover-open) {
-		/* Turn off scrolling when the menu is open */
-		:global(body:has(.hamburger-menu:popover-open)) {
-			overflow: hidden;
-		}
+        a[aria-current='page']::after {
+            height: 3px;
+            background: currentColor;
+        }
+    }
 
-		.hamburger-menu {
-			display: none;
-		}
+    @supports selector(:popover-open) {
+        /* Turn off scrolling when the menu is open */
+        :global(body:has(.hamburger-menu:popover-open)) {
+            overflow: hidden;
+        }
 
-		.hamburger-menu:popover-open {
-			box-sizing: border-box;
-			position: fixed;
-			top: 15dvh;
-			display: grid;
-			align-content: start;
-			gap: 0;
-			overflow: auto;
-			border: none;
-			background: var(--color-primary-lightest);
-			width: 100%;
-			height: 85dvh;
-			padding: 0;
+        .hamburger-menu {
+            display: none;
+        }
 
-			@media (prefers-reduced-motion: no-preference) {
-				clip-path: inset(0);
-				transition: clip-path 0.3s ease;
+        .hamburger-menu:popover-open {
+            box-sizing: border-box;
+            top: 15dvh;
+            display: grid;
+            align-content: start;
+            gap: 0;
+            border: none;
+            background: var(--color-primary-lightest);
+            width: 100%;
+            height: 85dvh;
+            padding: 0;
 
-				@starting-style {
-					clip-path: inset(0 0 100% 0);
-				}
-			}
+            @media (prefers-reduced-motion: no-preference) {
+                clip-path: inset(0);
+                transition: clip-path 0.3s ease;
 
-			a {
-				color: var(--color-primary-dark);
-				font-size: clamp(1.1em, 5dvw, 1.3em);
-				padding: 1em;
-				border-bottom: 2px solid var(--color-primary-light);
-				
+                @starting-style {
+                    clip-path: inset(0 0 100% 0);
+                }
+            }
 
-				@media (pointer: fine) {
-					&:hover:not(a[aria-current='page']) {
-						span,
-						:global(.icon:first-child svg){
-							translate: 0.5em 0;
-							transition: translate 0.1s ease;
-						}
+            a {
+                color: var(--color-primary-dark);
+                font-size: clamp(1.1em, 5dvw, 1.3em);
+                padding: 1em;
+                border-bottom: 2px solid var(--color-primary-light);
 
-						&::after {
-							background: none;
-						}
-					}
-				}
-			}
+                @media (pointer: fine) {
+                    &:hover:not([aria-current='page']) {
+                        &::after {
+                            background: none;
+                        }
 
-			a > :global(.icon:last-child svg) {
-				display: block;
-				margin-left: auto;
-			}
+                        .label {
+                            border-bottom-color: currentColor;
+                        }
+                    }
+                }
+            }
 
-			a::after {
-				inset: 0 auto 0 0;
-				width: clamp(5px, 2dvw, 10px);
-				height: auto;
-			}
+            .label::after {
+                content: '';
+                position: absolute;
+                inset: 100% 0 auto;
+                height: 2px;
+            }
 
-			a[aria-current='page']::after {
-				background: var(--color-primary);
-			}
-		}
-	}
+            a > :global(.icon:last-child svg) {
+                display: block;
+                margin-left: auto;
+            }
+
+            a::after {
+                inset: 0 auto 0 0;
+                width: clamp(5px, 2dvw, 10px);
+                height: auto;
+            }
+
+            a[aria-current='page']::after {
+                background: var(--color-primary);
+            }
+        }
+    }
 </style>
