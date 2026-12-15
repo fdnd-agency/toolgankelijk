@@ -25,8 +25,8 @@
 </script>
 
 <form class="form-off" oninput={submitSearch}>
-	<label for="partner-search" class="visually-hidden">{labelProp}</label>
-	<input type="search" id="partner-search" placeholder={placeholderProp} bind:value={input} />
+	<label for="audit-search" class="visually-hidden">{labelProp}</label>
+	<input type="search" id="audit-search" placeholder={placeholderProp} bind:value={input} />
 	<button aria-label="Zoeken">
 		<Icon showIcon={true} iconName="search" size="small"/>
 	</button>
