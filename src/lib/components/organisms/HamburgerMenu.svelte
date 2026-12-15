@@ -32,7 +32,7 @@
 	size="small"
 />
 
-<nav popover="" id={menuId} class="hamburger-menu" ontoggle={updateOpenState}>
+<nav popover="auto" id={menuId} class="hamburger-menu" ontoggle={updateOpenState}>
 	{#each links as link}
 		<a href={link.href} onclick={closeMenu} aria-current={$page.url.pathname === link.href ? 'page' : undefined}>
 			<Icon showIcon={true} iconName={link.iconName} size="small" />
