@@ -4,16 +4,22 @@
 	import NavButton from '../molecules/navButton.svelte';
 	import Checkbox from '../molecules/checkbox.svelte';
 	import SuccessToast from '../molecules/SuccessToast.svelte';
-	import ErrorToast from '../molecules/ErrorToast.svelte'
+	import ErrorToast from '../molecules/ErrorToast.svelte';
 
 	// selectedLevel and description come from the filters in the subheader (?niveau=...&beschrijving=...)
-	let { guidelines, toolboardData, selectedLevel, description = 'simpel', success = false, serverError = null } = $props();
+	let { guidelines, toolboardData, selectedLevel, description = 'simpel', success = false, serverError = null, serverFailedCriteria = [] } = $props();
 
 	let loading = $state(false);
 
-	let showSuccess = $state(false);
+	let clientResult = $state(null);
 
-	let showError = $state(false);
+	const showSuccess = $derived(clientResult ? clientResult.type === 'success' : success);
+	const errorStatus = $derived(
+		clientResult ? (clientResult.type === 'failure' ? clientResult.status : null) : serverError
+	);
+	const failedCriteria = $derived(
+		clientResult ? (clientResult.data?.failedCriteria ?? []) : serverFailedCriteria
+	);
 
 	const checkedSuccessCriteria = $derived(toolboardData.url.checks[0].successCriteria);
 
@@ -63,10 +69,11 @@
 		500: 'Er is iets misgegaan op onze server. Probeer het later opnieuw.'
 	};
 
-	let errorStatus = $state(serverError);
-
-	let errorDescription = $derived(
-		errorMessages[errorStatus] ?? 'Something went wrong. Please try again.'
+	// when we know which criteria failed we show them, otherwise a message that fits the status code
+	const errorDescription = $derived(
+		failedCriteria.length > 0
+			? `De volgende criteria konden niet worden opgeslagen: ${failedCriteria.join(', ')}.`
+			: (errorMessages[errorStatus] ?? 'Er is iets misgegaan. Probeer het opnieuw.')
 	);
 </script>
 
@@ -76,19 +83,12 @@
 		action={formAction}
 		use:enhance={() => {
 			loading = true;
-			showSuccess = false;
+			clientResult = null; // hide the old toast while saving
 			return async ({ result, update }) => {
-				loading = false;
-				if (result.type === 'success') {
-					showSuccess = true;   // set before update() runs
-				}
-
-				else if (result.type === 'failure') {
-					showError = true;
-					errorStatus = result.status;
-				}
-
+				// remember the result before update() runs, so the right toast is shown
+				clientResult = result;
 				await update({ reset: false });
+				loading = false;
 			};
 		}}
 	>
@@ -184,10 +184,10 @@
 						<NavButton type="submit" size="medium" aria="opslaan checklist">Opslaan</NavButton>
 					</div>
 				{/if}
-				<!-- when you click on save it shows a toast must be refactored -->
-				{#if !loading && (showSuccess || success)}
+				<!-- after saving: success toast or error toast (with the criteria that were not saved) -->
+				{#if !loading && showSuccess}
 					<SuccessToast/>
-				{:else if !loading && (showError || errorStatus)}
+				{:else if !loading && errorStatus}
 					<ErrorToast description={errorDescription} />
 				{/if}
 			</div>
