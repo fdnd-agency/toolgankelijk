@@ -43,51 +43,63 @@
 </nav>
 
 <style>
-	.hamburger-wrapper {
-		display: block;
-		position: absolute;
-		right: 5%;
+	.hamburger-menu {
+		display: flex;
+		gap: 0.5em 1.5em;
+		flex-wrap: wrap;
+		flex-basis: 100%;
+		padding: 1em;
 
 		@container header (min-width: 700px) {
 			display: none;
 		}
 
-	}
+		a {
+			position: relative;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.2em;
+			font-size: clamp(1.1em, 2dvw, 1.3em);
+			color: var(--color-neutral-white);
+			text-decoration: none;
+			transition: scale 0.1s;
 
-	.hamburger-menu {
-		display: none;
-		border: none;
-		padding: 0;
-	}
-
-	@supports selector(:popover-open) {
-		.hamburger-menu {
-			display: fixed;
-			height: 100dvh;
-			width: 100%;
-			z-index: 100;
-			margin: 0;
-			inset: 0;
-			padding: 1.5em;
-			background-color: var(--color-primary-light);
-
-			transition:
-				translate 0.4s ease,
-				display 0.4s allow-discrete,
-				overlay 0.4s allow-discrete;
-
-			translate: 100% 0;
-
-			@media (min-width: 720px) {
-				display: none;
+			@media (pointer: fine) {
+				&:hover::after {
+					background: currentColor;
+				}
 			}
+
+			&:active span,
+			&:active :global(.icon svg) {
+				scale: 0.95;
+			}
+
+			&:focus-visible {
+				outline: 3px solid var(--color-primary);
+				outline-offset: -4px;
+				transition: none;
+			}
+		}
+
+		a > :global(.icon:last-child svg) {
+			display: none;
+		}
+
+		a::after {
+			content: '';
+			position: absolute;
+			inset: 100% 0 auto;
+			height: 2px;
+			transition: background 0.1s ease;
+		}
+
+		a[aria-current='page']::after {
+			height: 3px;
+			background: currentColor;
 		}
 	}
 
-	.hamburger-menu:popover-open {
-		translate: 0 0;
-		display: block;
-	}
 
 	@starting-style {
 		.hamburger-menu:popover-open {

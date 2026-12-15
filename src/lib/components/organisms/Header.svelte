@@ -16,7 +16,7 @@
 	header {
 		width: 100%;
 		box-sizing: border-box;
-		height: 15vh;
+		min-height: 15vh;
 		background-color: var(--color-primary);
 		display: flex;
 		align-items: center;
