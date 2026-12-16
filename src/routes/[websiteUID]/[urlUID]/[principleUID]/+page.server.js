@@ -152,9 +152,6 @@ export const actions = {
 	 * Persists checklist selections for the current level by diffing submitted checks
 	 * against currently stored checks in the first available check record.
 	 *
-	 * Returns `fail(400, { statusCode, failedCriteria })` when one or more criteria
-	 * could not be saved, so the checklist can show which ones.
-	 *
 	 * @type {import('./$types').Actions['updateChecklist']}
 	 */
 	updateChecklist: async ({ request, params }) => {
