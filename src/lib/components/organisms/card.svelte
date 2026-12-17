@@ -346,7 +346,7 @@
 		align-items: center;
 	}
 
-	.card-icons-audit > :global(.navbutton) {
+	.card-icons-audit > :global(.nav-button) {
 		border: none !important;
 	}
 
