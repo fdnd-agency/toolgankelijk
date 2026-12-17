@@ -1,57 +1,79 @@
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
-import Header from '$lib/components/templates/header.svelte';
+import Header from '$lib/components/organisms/Header.svelte';
 
 const mockedPageState = vi.hoisted(() => ({ pathname: '/' }));
 
 vi.mock('$app/stores', () => ({
-	page: {
-		subscribe(run) {
-			run({ url: new URL(`http://localhost${mockedPageState.pathname}`) });
-			return () => {};
-		}
-	}
+    page: {
+        subscribe(run) {
+            run({ url: new URL(`http://localhost${mockedPageState.pathname}`) });
+            return () => {};
+        }
+    }
 }));
 
+const props = {
+    params: {},
+    audits: { websites: [] },
+    websites: { urls: [] },
+    principles: []
+};
+
 describe('/header.svelte', () => {
-	beforeEach(() => {
-		mockedPageState.pathname = '/';
-	});
+    beforeEach(() => {
+        mockedPageState.pathname = '/';
+    });
 
-	it('renders skip link and main navigation links', () => {
-		render(Header, {
-			props: {
-				params: {},
-				partners: { websites: [] },
-				websites: { urls: [] },
-				principles: []
-			}
-		});
+    it('renders skip link and main navigation links', () => {
+        render(Header, { props });
 
-		expect(screen.getByRole('link', { name: 'Jump directly to main content' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'Info' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'Account' })).toBeTruthy();
-	});
+        expect(
+            screen.getByRole('link', { name: 'Ga direct naar de inhoud' })
+        ).toBeTruthy();
 
-	it('sets active class on nav item based on current pathname', () => {
-		mockedPageState.pathname = '/info';
+        expect(
+            screen.getAllByRole('link', { name: 'Home' }).length
+        ).toBeGreaterThan(0);
 
-		render(Header, {
-			props: {
-				params: {},
-				partners: { websites: [] },
-				websites: { urls: [] },
-				principles: []
-			}
-		});
+        expect(
+            screen.getAllByRole('link', { name: 'Audits' }).length
+        ).toBeGreaterThan(0);
 
-		const homeLink = screen.getByRole('link', { name: 'Home' });
-		const infoLink = screen.getByRole('link', { name: 'Info' });
-		const accountLink = screen.getByRole('link', { name: 'Account' });
+        expect(
+            screen.getAllByRole('link', { name: 'Info' }).length
+        ).toBeGreaterThan(0);
 
-		expect(homeLink.className.includes('active')).toBe(false);
-		expect(infoLink.className.includes('active')).toBe(true);
-		expect(accountLink.className.includes('active')).toBe(false);
-	});
+        expect(
+            screen.getAllByRole('link', { name: 'Account' }).length
+        ).toBeGreaterThan(0);
+    });
+
+    it('marks the nav item for the current pathname with aria-current', () => {
+        mockedPageState.pathname = '/info';
+
+        render(Header, { props });
+
+        const homeLinks = screen.getAllByRole('link', { name: 'Home' });
+        const auditsLinks = screen.getAllByRole('link', { name: 'Audits' });
+        const infoLinks = screen.getAllByRole('link', { name: 'Info' });
+        const accountLinks = screen.getAllByRole('link', { name: 'Account' });
+
+        homeLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBeNull();
+        });
+
+        auditsLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBeNull();
+        });
+
+        infoLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBe('page');
+        });
+
+        accountLinks.forEach(link => {
+            expect(link.getAttribute('aria-current')).toBeNull();
+        });
+    });
 });

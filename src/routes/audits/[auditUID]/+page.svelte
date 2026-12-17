@@ -1,6 +1,6 @@
 <script>
 	import { page } from '$app/stores';
-	import Card from '$lib/components/templates/card.svelte';
+	import Card from '$lib/components/organisms/card.svelte';
 	import Pages from '$lib/components/organisms/pages.svelte';
 	import FormOverlay from '$lib/components/organisms/FormOverlay.svelte';
 	import AddForm from '$lib/components/molecules/AddForm.svelte';
@@ -18,7 +18,7 @@
 
 	// overview
 	let overview = $derived(data.websites?.website);
-	let partners = $derived(data.partnersData || []);
+	let audits = $derived(data.auditsData || []);
 	let principles = $derived(data.websites?.principles || []);
 	let currentUrls = $derived(overview?.urls ?? []);
 
@@ -34,12 +34,12 @@
 </script>
 
 {#if showAddForm}
-	<FormOverlay title="Url toevoegen" closeHref="/{params.websiteUID}">
+	<FormOverlay title="Url toevoegen" closeHref="/audits/{params.auditUID}">
 		<AddForm
 			action="?/addUrl"
 			nameLabel="Pagina titel"
 			urlLabel="Pagina url"
-			closeHref="/{params.websiteUID}"
+			closeHref="/audits/{params.auditUID}"
 		/>
 	</FormOverlay>
 {/if}
@@ -56,7 +56,7 @@
 		<Card {website} {overview} {params} {principles} isUrl={true} />
 	{/each}
 
-	<!-- this is the pagnation of the url/partners -->
+	<!-- this is the pagnation of the url/audits -->
 	{#if totalUrls > first}
 		<Pages amount={totalUrls} perPage={first} {currentPage} />
 	{/if}
@@ -66,7 +66,6 @@
 	section {
 		display: flex;
 		justify-content: space-between;
-		margin: 0 0 1em 1em;
 	}
 
 	.cards-container {
@@ -74,7 +73,6 @@
 		flex-direction: column;
 		gap: 1em;
 		list-style-type: none;
-		margin: 0 1em;
 	}
 
 	.toast {

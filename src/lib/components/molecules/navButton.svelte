@@ -27,7 +27,7 @@
 	this={tagname}
 	{href}
 	{type}
-	class="navbutton {size} {variant} {active} {effect}"
+	class="nav-button {size} {variant} {active} {effect}"
 	popovertarget={target}
 	popovertargetaction={action}
 	{onclick}
@@ -50,7 +50,7 @@
 </svelte:element>
 
 <style>
-	.navbutton {
+	.nav-button {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -65,7 +65,7 @@
 		box-sizing: border-box;
 	}
 
-	.navbutton:hover {
+	.nav-button:hover {
 		filter: brightness(1.1);
 	}
 
@@ -74,6 +74,10 @@
 		align-items: center;
 		justify-content: center;
 		line-height: 1; /* Prevents awkward SVG shifting */
+	}
+
+	.text {
+		white-space: nowrap;
 	}
 
 	.primary {
@@ -104,16 +108,16 @@
 	}
 
 	.medium {
-		width: 8em;
+		min-width: 8em;
 		height: 3em;
 	}
 
 	.large {
-		width: 12em;
+		min-width: 12em;
 	}
 
 	.xlarge {
-		width: 16em;
+		min-width: 16em;
 	}
 
 	.full {
@@ -123,10 +127,10 @@
 
 	@media (max-width: 1080px) {
 		.medium {
-			width: 6em;
+			min-width: 6em;
 		}
 		.large {
-			width: 8em;
+			min-width: 8em;
 		}
 	}
 
@@ -190,7 +194,31 @@
 	}
 
 	.hamburger {
+		margin-left: auto;
 		color: var(--color-neutral-white);
+
+		@container header (min-width: 700px) {
+        	display: none;
+    	}
+
+		@supports not selector(:popover-open) {
+        	display: none;
+    	}
+
+		@media (pointer: fine) {
+			&:hover {
+				outline: 2px solid currentColor;
+			}
+		}
+
+		&:active {
+			scale: 0.95;
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			transition: none;
+		}
 	}
 
 	.header {

@@ -1,7 +1,7 @@
 <script>
 	import { page } from '$app/stores';
 	import { onNavigate } from '$app/navigation';
-	import Header from '$lib/components/templates/header.svelte';
+	import Header from '$lib/components/organisms/Header.svelte';
 	import SubHeader from '$lib/components/organisms/SubHeader.svelte';
 
 	// give the variables to the pages
@@ -15,23 +15,19 @@
 
 	let websites = $derived(data.websitesData || []);
 	let principles = $derived(data.principlesData?.principles || []);
-	let partners = $derived(data.partnersData || []);
-
-	let isPartnerPage = $derived(!!$page.params.partner || !!$page.params.slug);
+	let audits = $derived(data.auditsData || []);
 
 	let heading = $derived({
-		title: data.urlData?.url?.website?.title ?? data.websitesData?.website?.title ?? '',
+		title:
+			data.urlData?.url?.website?.title ??
+			data.websitesData?.website?.title ??
+			($page.route.id === '/audits' ? 'Audits' : ''),
 		homepage: data.urlData?.url?.url ?? '',
 		url: data.urlData?.url?.slug ?? ''
 	});
 
-	let showSubHeader = $derived(
-		!$page.url.pathname.startsWith('/info') &&
-			!$page.url.pathname.startsWith('/account') &&
-			!$page.url.pathname.startsWith('/login') &&
-			!$page.url.pathname.startsWith('/register') &&
-			!$page.url.pathname.startsWith('/logout')
-	);
+	// the subheader (heading, breadcrumbs, filters) only belongs to the audit pages
+	let showSubHeader = $derived($page.url.pathname.startsWith('/audits'));
 
 	//
 	onNavigate((navigation) => {
@@ -51,7 +47,7 @@
 {#if showSubHeader}
 	<SubHeader
 		{params}
-		{partners}
+		{audits}
 		websites={websitesArray}
 		{principles}
 		{heading}
@@ -61,6 +57,6 @@
 	/>
 {/if}
 
-<main id="main">
+<main id="main" tabindex="-1">
 	{@render children?.()}
 </main>

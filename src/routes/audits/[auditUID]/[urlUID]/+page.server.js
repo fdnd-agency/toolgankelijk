@@ -3,7 +3,7 @@ import { contentRepository, urlRepository } from '$lib/server/index.js';
 import { createFilter } from '$lib/utils/filters.js';
 
 export const load = async ({ params, locals, url: pageUrl }) => {
-	const { websiteUID, urlUID } = params;
+	const { auditUID, urlUID } = params;
 	if (!locals?.session || !locals?.user) {
 		throw redirect(302, '/login');
 	}
@@ -18,7 +18,7 @@ export const load = async ({ params, locals, url: pageUrl }) => {
 		contentRepository.getLevels()
 	]);
 
-	if (url && url.website?.slug === websiteUID) {
+	if (url && url.website?.slug === auditUID) {
 		// filters from the url (?principe=waarneembaar&niveau=AA), shown in the subheader
 		const principle = createFilter(pageUrl, {
 			name: 'principe',

@@ -74,7 +74,7 @@ async function syncChecklistForLevel({
 }
 
 /**
- * Turns success-criteria IDs into readable labels, e.g. "Criteria 1.1.1".
+ * Turns success-criteria IDs into readable labels, e.g. "Criteria 1.1.1 (A)".
  *
  * @param {object} toolboardData Full toolboard payload for the current URL/principle.
  * @param {string[]} ids Success-criteria IDs.
@@ -101,12 +101,12 @@ function getCriteriaLabels(toolboardData, ids) {
  * @type {import('./$types').PageServerLoad}
  */
 export const load = async ({ params, locals, url: pageUrl }) => {
-	const { websiteUID, urlUID, principleUID } = params;
+	const { auditUID, urlUID, principleUID } = params;
 	requireAuthenticatedVerifiedUser(locals);
 
 	const url = await urlRepository.getUrl(urlUID);
 
-	if (!url || url.website?.slug !== websiteUID) {
+	if (!url || url.website?.slug !== auditUID) {
 		throw error(404, {
 			message: 'Not found'
 		});
@@ -159,7 +159,7 @@ export const actions = {
 		// TEST: uncomment to see the error state without breaking the database
 		// return fail(400, { statusCode: 400, failedCriteria: ['Criteria 1.2.2 (A)'] });
 
-		const { websiteUID, urlUID, principleUID } = params;
+		const { auditUID, urlUID, principleUID } = params;
 
 		/**
 		 * Retrieves the first check ID linked to the current URL.
@@ -169,7 +169,7 @@ export const actions = {
 		async function getCheckId() {
 			try {
 				return await urlRepository.getFirstCheck({
-					websiteSlug: websiteUID,
+					websiteSlug: auditUID,
 					urlSlug: urlUID
 				});
 			} catch (error) {
@@ -192,7 +192,7 @@ export const actions = {
 				}
 
 				const result = await urlRepository.addSuccessCriteriaToCheck({
-					websiteSlug: websiteUID,
+					websiteSlug: auditUID,
 					urlSlug: urlUID,
 					checkId,
 					successCriteriaId: succescriteriumId
@@ -222,7 +222,7 @@ export const actions = {
 				}
 
 				const result = await urlRepository.removeSuccessCriteriaFromCheck({
-					websiteSlug: websiteUID,
+					websiteSlug: auditUID,
 					urlSlug: urlUID,
 					checkId,
 					successCriteriaId: succescriteriumId

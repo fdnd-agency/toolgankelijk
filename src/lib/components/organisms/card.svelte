@@ -1,5 +1,5 @@
 <script>
-	import Dialog from '$lib/components/templates/dialog.svelte';
+	import Dialog from '$lib/components/organisms/dialog.svelte';
 	import NavButton from '$lib/components/molecules/navButton.svelte';
 
 	let {
@@ -16,7 +16,7 @@
 	const typeConfig = $derived(
 		isUrl
 			? {
-					link: `${params?.websiteUID || ''}/${website.slug}`,
+					link: `/audits/${params?.auditUID}/${website.slug}`,
 					url: website.url,
 					title: website.name,
 					edit: 'editUrl',
@@ -24,11 +24,11 @@
 					audit: null
 				}
 			: {
-					link: `/${website.slug}?partner=${website.slug}`,
+					link: `/audits/${website.slug}`,
 					url: website.homepage,
 					title: website.title,
-					edit: 'editPartner',
-					delete: 'deletePartner',
+					edit: 'editAudit',
+					delete: 'deleteAudit',
 					audit: 'startAudit'
 				}
 	);
@@ -121,13 +121,13 @@
 	<a
 		href={typeConfig.link}
 		class="color-primary-light"
-		id={isUrl ? 'card-url' : 'card-partner'}
+		id={isUrl ? 'card-url' : 'card-audit'}
 		class:container-off={containerOff}
 	>
 		{#if !isUrl}
-			<picture class="card-partner-logo" fetchpriority="high">
+			<picture class="card-audit-logo" fetchpriority="high">
 				<img
-					class="partner-logo"
+					class="audit-logo"
 					src="{faviconAPI}{typeConfig.url}/&size=128"
 					alt="logo van {typeConfig.title}"
 				/>
@@ -138,15 +138,15 @@
 			<h2 class={isUrl ? 'card-title-url' : 'card-title'}>{typeConfig.title}</h2>
 
 			<div
-				id={isUrl ? 'url-progress-container' : 'partner-progress-container'}
+				id={isUrl ? 'url-progress-container' : 'audit-progress-container'}
 				class="color-primary"
 			>
 				<!-- the progress component should be here -->
-				<progress id="progress-partner" max="100" value={stats.percent}></progress>
-				<label class="progress-percentage" for="progress-partner">{stats.percent}%</label>
+				<progress id="progress-audit" max="100" value={stats.percent}></progress>
+				<label class="progress-percentage" for="progress-audit">{stats.percent}%</label>
 			</div>
 
-			<div class={isUrl ? 'card-icons-url' : 'card-icons-partner'}>
+			<div class={isUrl ? 'card-icons-url' : 'card-icons-audit'}>
 				{#if !isUrl && typeConfig.audit}
 					<NavButton
 						onclick={(e) => openForm(typeConfig.audit, e)}
@@ -215,6 +215,7 @@
 <style>
 	a {
 		text-decoration: none;
+		color: var(--color-neutral-black);
 	}
 
 	.card-wrapper {
@@ -224,10 +225,10 @@
 		container-name: card-component;
 	}
 
-	#card-partner {
+	#card-audit {
 		background-color: var(--color-background-card);
 		padding: 1em;
-		border-radius: var(--border-radius);
+		border-radius: var(--border-radius-l);
 		width: 100%;
 		transition: 0.25s ease;
 		display: flex;
@@ -237,7 +238,7 @@
 	#card-url {
 		background-color: var(--color-background-card);
 		padding: 1em;
-		border-radius: var(--border-radius);
+		border-radius: var(--border-radius-l);
 		width: 100%;
 		transition: 0.25s ease;
 		display: flex;
@@ -272,8 +273,8 @@
 		width: 50%;
 	}
 
-	.card-partner-logo {
-		border-radius: var(--border-radius);
+	.card-audit-logo {
+		border-radius: var(--border-radius-l);
 		width: 128px;
 		height: 128px;
 		display: flex;
@@ -281,7 +282,7 @@
 		justify-content: center;
 	}
 
-	#partner-progress-container {
+	#audit-progress-container {
 		display: flex;
 		margin-left: 1em;
 		gap: 1em;
@@ -313,7 +314,7 @@
 
 	progress::-webkit-progress-bar {
 		background-color: var(--color-neutral-white);
-		border-radius: var(--border-radius);
+		border-radius: var(--border-radius-l);
 	}
 
 	progress::-webkit-progress-value {
@@ -336,7 +337,7 @@
 		display: none;
 	}
 
-	.card-icons-partner {
+	.card-icons-audit {
 		grid-row: 3/4;
 		grid-column: 2/3;
 		display: flex;
@@ -345,7 +346,7 @@
 		align-items: center;
 	}
 
-	.card-icons-partner > :global(.navbutton) {
+	.card-icons-audit > :global(.nav-button) {
 		border: none !important;
 	}
 

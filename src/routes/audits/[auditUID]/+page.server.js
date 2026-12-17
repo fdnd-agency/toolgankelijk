@@ -1,24 +1,25 @@
 import { redirect } from '@sveltejs/kit';
-import { partnerRepository } from '$lib/server/index.js';
+import { auditRepository, urlRepository } from '$lib/server/index.js';
 import { normalizeHttpUrl } from '$lib/utils/url.js';
 import { createFilter, sortOptions } from '$lib/utils/filters.js';
 
 export async function load(event) {
-	const { url, locals, cookies } = event;
+	const { url, locals, cookies, params } = event;
 	if (locals.session === null || locals.user === null) {
 		throw redirect(302, '/login');
 	}
 	if (!locals.user.isEmailVerified) {
 		throw redirect(302, '/verify-email');
 	}
+	const { auditUID } = params;
 	const first = 20;
 	const skip = parseInt(url.searchParams.get('skip') || '0');
 
 	// filters from the url (?sort=z-a), shown in the subheader
 	const sort = createFilter(url, { name: 'sort', label: 'Sorteren op:', options: sortOptions });
 
-	// Directus sorts all partners before the page of 20 is taken
-	const data = await partnerRepository.listPartners({
+	// Directus sorts all urls of this audit before the page of 20 is taken
+	const data = await auditRepository.getWebsiteBySlug(auditUID, {
 		limit: first,
 		offset: skip,
 		order: sort.value
@@ -31,7 +32,7 @@ export async function load(event) {
 	}
 
 	return {
-		...data,
+		websites: data,
 		filters: [sort],
 		first,
 		skip,
@@ -40,27 +41,38 @@ export async function load(event) {
 }
 
 export const actions = {
-	addPartner: async ({ request, locals }) => {
+	addUrl: async ({ request, locals, params }) => {
 		if (!locals?.user?.isEmailVerified) {
 			throw redirect(302, '/login');
 		}
 		try {
 			const formData = await request.formData();
-			const name = formData.get('name');
-			const url = normalizeHttpUrl(formData.get('url'));
+			const name = formData.get('name')?.toLowerCase();
+			const formUrl = normalizeHttpUrl(formData.get('url'));
+			const websiteSlug = params.auditUID;
 
-			if (!name || !url) {
+			if (!name || !formUrl) {
 				return {
 					message: 'Naam en een geldige URL zijn verplicht.',
 					success: false
 				};
 			}
 
-			const slug = name.toLowerCase();
-			const partner = await partnerRepository.createPartner({ name, url, slug });
+			const directusCall = await urlRepository.addUrl({
+				urlSlug: name,
+				urlLink: formUrl,
+				websiteSlug,
+				urlName: name
+			});
+			if (!directusCall) {
+				return {
+					message: 'Url kon niet worden opgeslagen.',
+					success: false
+				};
+			}
+			await urlRepository.createEmptyCheckForUrl({ websiteSlug, urlSlug: name });
 
 			return {
-				partner,
 				success: true,
 				message: name + ' is toegevoegd.'
 			};

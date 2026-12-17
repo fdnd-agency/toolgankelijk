@@ -1,5 +1,5 @@
 <script>
-	let { iconName, showIcon = false } = $props();
+	let { iconName, showIcon = false, size = 'default' } = $props();
 
 	// all the icons will be imported
 	import AccountIcon from '$lib/components/atoms/icons/accountIcon.svelte';
@@ -8,8 +8,10 @@
 	import AlphabeticalIcon from '$lib/components/atoms/icons/alphabeticalIcon.svelte';
 	import ArrowIcon from '$lib/components/atoms/icons/arrowIcon.svelte';
 	import AuditIcon from '$lib/components/atoms/icons/auditIcon.svelte';
+	import AuditsIcon from '$lib/components/atoms/icons/AuditsIcon.svelte';
 	import BulbIcon from '$lib/components/atoms/icons/bulbIcon.svelte';
 	import CheckIcon from '$lib/components/atoms/icons/checkIcon.svelte';
+	import ChevronIcon from '$lib/components/atoms/icons/ChevronIcon.svelte';
 	import CrossIcon from '$lib/components/atoms/icons/crossIcon.svelte';
 	import DeleteIcon from '$lib/components/atoms/icons/deleteIcon.svelte';
 	import EditIcon from '$lib/components/atoms/icons/editIcon.svelte';
@@ -28,8 +30,10 @@
 		alphabetical: AlphabeticalIcon,
 		arrow: ArrowIcon,
 		audit: AuditIcon,
+		audits: AuditsIcon,
 		bulb: BulbIcon,
 		check: CheckIcon,
+		chevron: ChevronIcon,
 		cross: CrossIcon,
 		delete: DeleteIcon,
 		edit: EditIcon,
@@ -47,5 +51,23 @@
 
 <!-- it shows the icon -->
 {#if showIcon && ActiveIcon}
-	<ActiveIcon />
+	<span class="icon" class:small={size === 'small'}>
+		<ActiveIcon />
+	</span>
 {/if}
+
+<style>
+	.icon {
+		display: contents;
+	}
+
+	.icon :global(svg) {
+		width: 2em;
+		height: 2em;
+	}
+
+	.icon.small :global(svg) {
+		width: var(--icon-small);
+		height: var(--icon-small);
+	}
+</style>
