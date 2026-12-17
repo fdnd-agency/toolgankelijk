@@ -49,7 +49,7 @@
         display: flex;
         flex-wrap: wrap;
         flex-basis: 100%;
-        gap: 0.5em 1.5em;
+        gap: 0.8em 1.5em;
         padding: 1em;
 
         @container header (min-width: 700px) {
@@ -60,7 +60,7 @@
             position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 0.2em;
+            gap: var(--gap-small);
             font-size: clamp(1.1em, 2dvw, 1.3em);
             color: var(--color-neutral-white);
             text-decoration: none;
@@ -77,9 +77,9 @@
             }
 
             &:focus-visible {
-                outline: 3px solid var(--color-primary);
-                outline-offset: -4px;
-                border-radius: var(--border-radius-m);
+                outline: 2px solid currentColor;
+                outline-offset: 6px;
+                border-radius: var(--border-radius-s);
             }
         }
 
@@ -158,6 +158,12 @@
                             border-bottom-color: currentColor;
                         }
                     }
+                }
+
+                &:focus-visible {
+                    outline: 3px solid var(--color-primary);
+                    outline-offset: -4px;
+                    border-radius: var(--border-radius-m);
                 }
             }
 
