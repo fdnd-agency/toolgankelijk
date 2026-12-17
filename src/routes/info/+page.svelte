@@ -279,7 +279,7 @@
 		transition: 0.2s ease-out;
 	}
 
-	.text-subcontainer :global(.navbutton) {
+	.text-subcontainer :global(.nav-button) {
 		margin-top: 2rem !important;
 		padding: 0.75rem 2rem !important;
 	}

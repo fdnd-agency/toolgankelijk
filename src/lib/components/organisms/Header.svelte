@@ -2,7 +2,7 @@
 	import SkipLink from '../atoms/SkipLink.svelte'
 	import Logo from '../atoms/LogoHeader.svelte'
 	import NavLinks from '../molecules/NavLinks.svelte'
-	import Hamburger from '$lib/components/organisms/hamburgerMenu.svelte'
+	import Hamburger from '$lib/components/organisms/HamburgerMenu.svelte'
 </script>
 
 <header>
@@ -16,7 +16,7 @@
 	header {
 		width: 100%;
 		box-sizing: border-box;
-		height: 15vh;
+		min-height: 15vh;
 		background-color: var(--color-primary);
 		display: flex;
 		align-items: center;

@@ -98,7 +98,7 @@
 		justify-content: flex-end;
 	}
 
-	.scroll-color-override > :global(.navbutton) {
+	.scroll-color-override > :global(.nav-button) {
 		background-color: #c7337f !important;
 	}
 
