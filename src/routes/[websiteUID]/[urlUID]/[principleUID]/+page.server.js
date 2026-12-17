@@ -87,7 +87,8 @@ function getCriteriaLabels(toolboardData, ids) {
 
 	return ids.map((id) => {
 		const criterion = allCriteria.find((successCriteria) => String(successCriteria.id) === id);
-		return criterion ? `Criteria ${criterion.index}` : `Criteria ${id}`;
+		// This will return the criteria with the level of the criteria
+		return criterion ? `Criteria ${criterion.index} (${criterion.level})` : `Criteria ${id}`;
 	});
 }
 
@@ -156,7 +157,7 @@ export const actions = {
 	 */
 	updateChecklist: async ({ request, params }) => {
 		// TEST: uncomment to see the error state without breaking the database
-		// return fail(400, { statusCode: 400, failedCriteria: ['Criteria 2', 'Criteria 5'] });
+		// return fail(400, { statusCode: 400, failedCriteria: ['Criteria 1.2.2 (A)'] });
 
 		const { websiteUID, urlUID, principleUID } = params;
 
