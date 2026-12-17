@@ -26,7 +26,7 @@
 </script>
 
 <section>
-	<Checklist {guidelines} {toolboardData} {selectedLevel} {description} {success}/>
+	<Checklist {guidelines} {toolboardData} {selectedLevel} {description} {success} serverError={form?.statusCode ?? null} serverFailedCriteria={form?.failedCriteria ?? []}/>
 	<Sidebar {principles} {urlData} />
 </section>
 

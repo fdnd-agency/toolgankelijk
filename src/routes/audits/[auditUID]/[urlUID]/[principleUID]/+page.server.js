@@ -1,8 +1,7 @@
-import { error } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { contentRepository, urlRepository } from '$lib/server/index.js';
 import { requireAuthenticatedVerifiedUser } from '$lib/server/auth.js';
 import { createFilter } from '$lib/utils/filters.js';
-
 /**
  * Derives the currently stored checklist selection for a specific WCAG level.
  *
@@ -36,11 +35,11 @@ function getChecklistSelectionState(toolboardData, checkedSuccesscriteria, level
  * @param {object} input
  * @param {string[]} input.checkedSuccesscriteria Checked success-criteria IDs from the form.
  * @param {string[]} input.currentlyStoredForLevel IDs currently stored for this level.
- * @param {(successcriteriumId: string) => Promise<unknown>} input.storeCheckedSuccesscriterium
+ * @param {(successcriteriumId: string) => Promise<{ success: boolean }>} input.storeCheckedSuccesscriterium
  * Persists a newly checked success criterion.
- * @param {(successcriteriumId: string) => Promise<unknown>} input.deleteUncheckedSuccesscriterium
+ * @param {(successcriteriumId: string) => Promise<{ success: boolean }>} input.deleteUncheckedSuccesscriterium
  * Removes an unchecked success criterion.
- * @returns {Promise<void>}
+ * @returns {Promise<string[]>} IDs of the success criteria that could NOT be saved.
  */
 async function syncChecklistForLevel({
 	checkedSuccesscriteria,
@@ -48,19 +47,49 @@ async function syncChecklistForLevel({
 	storeCheckedSuccesscriterium,
 	deleteUncheckedSuccesscriterium
 }) {
+	// every criterion that fails to save ends up in this list
+	const failedIds = [];
+
 	// Add newly checked items for the current level
 	for (const checkedSuccesscriteriumId of checkedSuccesscriteria) {
 		if (!currentlyStoredForLevel.includes(checkedSuccesscriteriumId)) {
-			await storeCheckedSuccesscriterium(checkedSuccesscriteriumId);
+			const result = await storeCheckedSuccesscriterium(checkedSuccesscriteriumId);
+			if (!result?.success) {
+				failedIds.push(checkedSuccesscriteriumId);
+			}
 		}
 	}
 
 	// Remove unchecked items that belong to the current level
 	for (const storedSuccesscriteriumId of currentlyStoredForLevel) {
 		if (!checkedSuccesscriteria.includes(storedSuccesscriteriumId)) {
-			await deleteUncheckedSuccesscriterium(storedSuccesscriteriumId);
+			const result = await deleteUncheckedSuccesscriterium(storedSuccesscriteriumId);
+			if (!result?.success) {
+				failedIds.push(storedSuccesscriteriumId);
+			}
 		}
 	}
+
+	return failedIds;
+}
+
+/**
+ * Turns success-criteria IDs into readable labels, e.g. "Criteria 1.1.1 (A)".
+ *
+ * @param {object} toolboardData Full toolboard payload for the current URL/principle.
+ * @param {string[]} ids Success-criteria IDs.
+ * @returns {string[]} Labels in the same order as the IDs.
+ */
+function getCriteriaLabels(toolboardData, ids) {
+	const allCriteria = (toolboardData.principle?.guidelines ?? []).flatMap(
+		(guideline) => guideline.successCriteria ?? []
+	);
+
+	return ids.map((id) => {
+		const criterion = allCriteria.find((successCriteria) => String(successCriteria.id) === id);
+		// This will return the criteria with the level of the criteria
+		return criterion ? `Criteria ${criterion.index} (${criterion.level})` : `Criteria ${id}`;
+	});
 }
 
 /**
@@ -127,25 +156,27 @@ export const actions = {
 	 * @type {import('./$types').Actions['updateChecklist']}
 	 */
 	updateChecklist: async ({ request, params }) => {
+		// TEST: uncomment to see the error state without breaking the database
+		// return fail(400, { statusCode: 400, failedCriteria: ['Criteria 1.2.2 (A)'] });
+
 		const { auditUID, urlUID, principleUID } = params;
-		const toolboardData = await contentRepository.getToolboard({
-			urlSlug: urlUID,
-			principleSlug: principleUID
-		});
-		const formData = await request.formData();
-		const checkedSuccesscriteria = formData.getAll('check').map((value) => String(value)); // Array with Successcriteria ID's of the checked inputs of the form on the opened page
-		const level = formData.get('niveau'); // Niveau (A, AA or AAA) of the form on the opened page
-		const { currentlyStoredForLevel } = getChecklistSelectionState(
-			toolboardData,
-			checkedSuccesscriteria,
-			level
-		);
-		await syncChecklistForLevel({
-			checkedSuccesscriteria,
-			currentlyStoredForLevel,
-			storeCheckedSuccesscriterium,
-			deleteUncheckedSuccesscriterium
-		});
+
+		/**
+		 * Retrieves the first check ID linked to the current URL.
+		 *
+		 * @returns {Promise<string | null>} The check ID when present, otherwise `null`.
+		 */
+		async function getCheckId() {
+			try {
+				return await urlRepository.getFirstCheck({
+					websiteSlug: auditUID,
+					urlSlug: urlUID
+				});
+			} catch (error) {
+				console.log(error);
+				return null;
+			}
+		}
 
 		/**
 		 * Stores a checked success criterion on the current URL check.
@@ -173,9 +204,7 @@ export const actions = {
 				};
 			} catch (error) {
 				console.log(error);
-				return {
-					success: false
-				};
+				return { success: false };
 			}
 		}
 
@@ -205,27 +234,43 @@ export const actions = {
 				};
 			} catch (error) {
 				console.log(error);
-				return {
-					success: false
-				};
+				return { success: false };
 			}
 		}
 
-		/**
-		 * Retrieves the first check ID linked to the current URL.
-		 *
-		 * @returns {Promise<string | null>} The check ID when present, otherwise `null`.
-		 */
-		async function getCheckId() {
-			try {
-				const checkId = await urlRepository.getFirstCheck({
-					websiteSlug: auditUID,
-					urlSlug: urlUID
-				});
-				return checkId;
-			} catch (error) {
-				return null;
-			}
+		let toolboardData;
+		try {
+			toolboardData = await contentRepository.getToolboard({
+				urlSlug: urlUID,
+				principleSlug: principleUID
+			});
+		} catch (error) {
+			console.log(error);
+			// nothing could be read, so nothing was saved
+			return fail(500, { statusCode: 500, failedCriteria: [] });
+		}
+
+		const formData = await request.formData();
+		const checkedSuccesscriteria = formData.getAll('check').map((value) => String(value)); // Array with Successcriteria ID's of the checked inputs of the form on the opened page
+		const level = formData.get('niveau'); // Niveau (A, AA or AAA) of the form on the opened page
+		const { currentlyStoredForLevel } = getChecklistSelectionState(
+			toolboardData,
+			checkedSuccesscriteria,
+			level
+		);
+
+		const failedIds = await syncChecklistForLevel({
+			checkedSuccesscriteria,
+			currentlyStoredForLevel,
+			storeCheckedSuccesscriterium,
+			deleteUncheckedSuccesscriterium
+		});
+
+		if (failedIds.length > 0) {
+			return fail(400, {
+				statusCode: 400,
+				failedCriteria: getCriteriaLabels(toolboardData, failedIds)
+			});
 		}
 
 		return { success: true };
